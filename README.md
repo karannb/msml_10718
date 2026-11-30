@@ -124,3 +124,8 @@ python jobs/compare_prompts.py dev   # paired comparison with guided-v2, and the
 
 Prompt elements: `diagnose.py` `ELEMENTS`. A prompt name `guided-v2+<element>+...` adds them in that order;
 `drop<k>` removes item k of the checklist.
+
+## Field pilot
+
+Four reviewers rated five plant-care plans against the owners' current routines.
+[See the pilot results and case breakdown.](reports/field-pilot.md)
