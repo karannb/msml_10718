@@ -28,7 +28,7 @@ other is to measure capacity in the trial, as adherence and purchases, instead o
   \item \textbf{Selected evaluation set.} Only threads where some fix worked enter the dataset, which favours
   solvable cases, and their posters are more engaged than typical owners. Each thread credits one fix.
   \item \textbf{LLM judge.} The judge is the same model as the system. Model-to-model checks agree, but
-  no human has yet validated its fix, harm and cost calls. Its cost estimates are unverified.
+  human validation so far covers only 10 answers from one labeller ($\kappa=0.75$; harm $\kappa=0.22$, \cref{tab:judgeval}). Its cost estimates are unverified.
   \item \textbf{Small, shifting samples.} With 35 held-out threads, the newer-period Solve Rates cannot separate the
   systems. Older threads may be partly memorized by the models (\cref{sec:shift}).
   \item \textbf{Pilot.} The pilot measured four self-selected experts' predictions with a leading question, not

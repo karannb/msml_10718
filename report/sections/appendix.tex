@@ -19,7 +19,7 @@ Proposal, capacity & Define ``time-consuming''; consider cost and frequency. & A
 Baselines / midpoint, split & Eight Reddit cases is a start; can you use more? & 96 resolved threads selected from
 20,957 checked, with a temporal selection/evaluation split (\S\ref{sec:data}, \S\ref{sec:evalchain}). \\
 Midpoint, judge & Did you do human validation of the LLM judge? & Checked against a Sonnet grader and a judge from
-another model family (15/16 agreement on advice and harm). Human validation is not yet done; the protocol is ready
+another model family (15/16 agreement on advice and harm). A first human check (10 answers, one labeller) gives $\kappa=0.75$ over all checks; fix match agrees perfectly, harm is weakest
 (\S\ref{sec:evalchain}, \S\ref{sec:rec}). \\
 Initial ML solution, Part 2 & Clarify the classification metric. Should time and cost be model metrics, and how are
 the LLM's estimates validated? & Balanced accuracy defined. Time removed from the model metric. Cost kept as a
@@ -397,7 +397,7 @@ validation of the judge.
   from the raw scrape. The survey figure comes from the literature, and recruitment and adherence are stated
   assumptions.
 \end{itemize}
-The judge still lacks human validation, which is our first next step.
+The judge's human validation is small (10 answers, one labeller, \cref{tab:judgeval}); extending it is our first next step.
 
 \section{Code and documentation}
 \label{app:code}

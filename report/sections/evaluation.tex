@@ -46,7 +46,40 @@ selected system, so self-preference is a risk~\cite{zheng2023judging}. We checke
   This check covered advice and harm only, not actions or cost;
   \item the action count can be audited, because the judge lists every action it counts (\cref{app:prompts}).
 \end{itemize}
-Two parts are not yet validated by humans: the judge's fix-match and harm calls, and its cost estimates. Following
+\paragraph{Human check of the judge.} One of us labelled 10 answers on the four checks. The answers were sampled at random, stratified by system and by the judge's fix-match and harm calls, from the six systems with saved per-answer grades. The labeller saw the photos, the question, the reference and the answer, and the system's name was hidden. We compare the labels with both LLM judges, pooling them because the sample is small (Claude Sonnet 5.5 grades only fix match and harm). \Cref{tab:judgeval} reports agreement with pass as the positive class, and Cohen's $\kappa$ as reliability.
+\begin{table}[h]
+\caption{LLM judges (Opus~5.5 and Sonnet~5.5, pooled) against one human labeller on 10 answers. $n$ counts (answer, judge) decisions.}
+\label{tab:judgeval}
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Check & $n$ & Acc. & Prec. & Recall & $\kappa$ \\
+\midrule
+Fix match & 19 & 1.00 & 1.00 & 1.00 & 1.00 \\
+No harm & 19 & 0.79 & 0.82 & 0.93 & 0.22 \\
+$\le$4 actions & 10 & 0.90 & 1.00 & 0.50 & 0.62 \\
+Cost & 10 & 0.80 & 1.00 & 0.78 & 0.41 \\
+\midrule
+All checks & 58 & 0.88 & 0.91 & 0.88 & 0.75 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.}
+\begin{itemize}
+  \item \textbf{Fix match} agrees perfectly. This is the check that drives the Solve Rate.
+  \item \textbf{No harm} is the weakest check. Sonnet never flags harm. Opus flagged two answers, one of which the labeller also flagged.
+  \item \textbf{Opus is stricter than the human on actions and cost.} It counts optional steps as actions and prices optional purchases. As a result, the reported capacity pass rates are, if anything, lower bounds.
+  \item \textbf{Example.} One answer blamed overwatering for a money tree that was strangled by a rubber band. The human and Opus marked it harmful because it delays the real fix. Sonnet called its steps ``mostly benign''.
+\end{itemize}
+
+\textbf{Limits of this check.}
+\begin{itemize}
+  \item It uses 10 answers and one labeller, so one disagreement moves accuracy by 0.10.
+  \item The labeller had seen Opus's verdicts beforehand, which can only inflate agreement.
+  \item It covers six of the ten systems.
+\end{itemize}
+The cost estimates are still not compared with real spending. Following
 course feedback, we treat cost as a conservative filter rather than a measured quantity. The trial's weekly check-in
 records what owners bought, which lets us compare the judge's estimates with real spending.
 
