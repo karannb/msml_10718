@@ -4,74 +4,54 @@
 \subsection{Data}
 \label{sec:data}
 
-\paragraph{Resolved Reddit threads (evaluation).} We collected threads from r/plantclinic, r/houseplants and r/plants
-through the Arctic Shift archive~\cite{arcticshift}, which keeps replies posted days or weeks after the post. The
-scrape worked as follows:
-\begin{itemize}
-  \item months were visited from newest to oldest, because older photos are increasingly deleted;
-  \item within each month, random days were drawn with a fixed seed, to cover every season;
-  \item a keyword rule kept health questions and dropped plant-ID and showcase posts.
-\end{itemize}
-Of 20,957 threads checked, 7,514 had a downloadable photo and a reply from the original poster (OP) to another user.
-Claude Sonnet 5.5 labelled each candidate thread, using our definitions and six hand-labelled examples. Only
-\emph{resolved} threads enter the dataset: OP followed a commenter's advice and reported that the plant improved.
-That is 96 threads, 1.3\% of candidates, posted between January 2022 and September 2026 (\cref{app:data}). To check
-the labels:
-\begin{itemize}
-  \item Claude re-read OP's confirmation in all 96 threads: about 90 are clear-cut and 5 borderline;
-  \item we read 10 threads by hand.
-\end{itemize}
+\paragraph{Resolved Reddit threads (evaluation).} We scraped r/plantclinic, r/houseplants and r/plants through the
+Arctic Shift archive~\cite{arcticshift}. We sampled newest months first, on random days within each month, and a
+keyword rule kept health questions. Of 20,957 threads checked, 7,514 had a downloadable photo and a reply from the
+original poster (OP) to another user. Claude Sonnet 5.5 labelled each candidate. Only \emph{resolved} threads enter
+the dataset, where OP followed a commenter's advice and reported that the plant improved: 96 threads (1.3\%), posted
+January 2022 to September 2026. Claude re-read all 96 confirmations, finding about 90 clear-cut and 5 borderline, and
+we read 10 by hand.
 
-Our system answers in a single message, but only 43 of the 96 threads are a direct ``advice $\to$ it worked''
-exchange. We therefore cut each thread into three parts, without rewriting any text:
+Only 43 threads are a direct ``advice $\to$ it worked'' exchange, so we cut each thread, verbatim, into three parts:
 \begin{itemize}
-  \item a \emph{question}: the title, OP's photos, and OP's own text written before the fix;
-  \item an \emph{answer}: other users' advice posted before OP's confirmation;
-  \item an \emph{outcome}: OP's confirmation.
+  \item a \emph{question}: the title, photos and OP's text before the fix;
+  \item an \emph{answer}: others' advice before OP's confirmation;
+  \item an \emph{outcome}: the confirmation.
 \end{itemize}
-Claude only selects passages. Code keeps a passage only if three checks pass:
-\begin{itemize}
-  \item it is an exact substring of the comment it came from;
-  \item it has the right author;
-  \item it sits on the right side of the confirmation in time.
-\end{itemize}
-These checks removed 12 passages. One of them would have leaked the outcome into the question. The dataset has 236
-photos, and 22 outcomes include an ``after'' photo.
+Claude only selects passages. Code keeps a passage only if it is an exact substring of its comment, has the right
+author, and sits on the right side of the confirmation in time. These checks removed 12 passages, one of which would
+have leaked the outcome into the question. \Cref{app:data} gives the funnel, labels and schema.
 
 \paragraph{Labelled plant images (classifier).} We pooled four public datasets: Indoor Plant
 Disease~\cite{indoorplant}, Healthy and Wilted Houseplants~\cite{wilted}, PlantSeg~\cite{plantseg} and
 PlantDoc~\cite{plantdoc}. Their classes map to five conditions: healthy, watering, fungal/bacterial, pest and other.
-Near-duplicates, defined as DINOv2 cosine similarity $\geq 0.96$, were merged. Any group containing a test image was
-dropped. This left 12,129 training images, and a fixed 200-image test set drawn from three of the datasets.
+After merging near-duplicates (DINOv2 cosine $\geq 0.96$) and removing copies of test images, 12,129 training images
+remain, plus a fixed 200-image test set.
 
 \subsection{The system and the baselines}
 
-\paragraph{Plant Doctor.} The deployed path is a single LLM call. It receives the owner's photos, title and text,
-and returns one main cause and a numbered plan. The final configuration is:
+\paragraph{Plant Doctor.} The deployed path is a single call to Claude Opus 5.5 at high reasoning effort, with no web
+search and no classifier input. It receives the owner's photos, title and text, and returns one main cause and a
+numbered plan. Its \texttt{guided-v2+limits} system prompt (\cref{app:prompts}) has three parts:
 \begin{itemize}
-  \item \textbf{Model:} Claude Opus 5.5 at high reasoning effort, with no web search and no classifier input.
-  \item \textbf{Prompt:} our \texttt{guided-v2+limits} system prompt (\cref{app:prompts}). It combines a checklist for
-  telling causes apart with the capacity rules stated explicitly: at most four numbered actions, each at most \$15,
-  and safety rules such as ``never change the watering without checking the soil''. The prompt also keeps the
-  earlier ``under 15 minutes a day'' rule, which the metric no longer checks.
+  \item a checklist for telling causes apart;
+  \item the capacity rules: at most four numbered actions, each at most \$15. The prompt also keeps the earlier
+  15-minute rule, which the metric no longer checks;
+  \item safety rules, such as ``never change the watering without checking the soil''.
 \end{itemize}
-We also built an image classifier: a logistic-regression head on frozen DINOv2 ViT-B/14 embeddings~\cite{dinov2}. We
-chose the regularization strength $C \in [0.001, 1]$ by validation balanced accuracy, which gave $C=0.01$. The head
-was tested both as an input to the LLM and in the shift analysis of \cref{sec:shift}.
+We also built an image classifier, a logistic-regression head on frozen DINOv2 ViT-B/14 embeddings~\cite{dinov2}.
+Its regularization $C=0.01$ was chosen from $[0.001, 1]$ by validation balanced accuracy. We tested it as an input to
+the LLM (\cref{sec:explore}) and in \cref{sec:shift}.
 
 \paragraph{Baselines.}
 \begin{itemize}
-  \item \textbf{Google search (non-ML).} For each thread we ran two queries:
-  \begin{itemize}
-    \item a paraphrase of the title;
-    \item a description of the symptoms and the owner's care context.
-  \end{itemize}
-  That is 192 searches. We used the top five organic results, with no AI Overview, and excluded the source thread
-  and its copies. The first usable source's advice was graded by the same judge as every other system.
-  \item \textbf{Zero-shot LLM.} Claude Sonnet 5.5 with no system prompt: the general-purpose assistant an owner
-  could already ask.
-  \item \textbf{Zero-shot classification.} Gemini 3.1 Flash-Lite, labelling the 16 plant-and-condition classes of
-  the Indoor dataset. It reached 61\% accuracy.
+  \item \textbf{Google search (non-ML).} Two queries per thread: a title paraphrase, and a description of the
+  symptoms and care context. We took the top five organic results, without the AI Overview and excluding the
+  source thread. The first usable source's advice was graded by the same judge as every other system.
+  \item \textbf{Zero-shot Claude Sonnet 5.5,} with no system prompt: the general assistant an owner could already
+  ask.
+  \item \textbf{Zero-shot Gemini 3.1 Flash-Lite} for classification: 61\% accuracy on the Indoor dataset's 16
+  classes.
 \end{itemize}
 
 \subsection{What we explored}
@@ -81,11 +61,9 @@ comparisons used a Sonnet 5.5 grader and an \emph{advice score}: 1 if following 
 partly, and 0 otherwise. The limits comparison and the harm rates of the classifier bullet use the Opus judge.
 All comparisons are paired by thread, with 95\% bootstrap intervals or McNemar tests.
 \begin{itemize}
-  \item \textbf{Prompt elements did not help.} We tried 12 one-element changes to \texttt{guided-v2}. Seven added
-  something: plant-care notes, base rates of common causes, a differential-diagnosis step, a fixed format,
-  ``fix first'', a shorter limit, or answering the asked question. Five each removed one checklist item. None beat
-  \texttt{guided-v2} on the 32 development threads. At two answers per thread the noise level was about $\pm 0.05$
-  on the advice score, and the closest contenders were within $\pm 0.011$ in a six-answer rerun.
+  \item \textbf{Prompt elements did not help.} We tried 12 one-element changes to \texttt{guided-v2}: 7 additions
+  and 5 removals of a checklist item. None beat it on the 32 development threads. The noise level was about
+  $\pm 0.05$ on the advice score, and the closest contenders were within $\pm 0.011$ in a six-answer rerun.
   \item \textbf{Web search did not help, and cost more.} Reddit and its mirrors were blocked. Search changed Haiku's
   advice score by $-0.016$ $[-0.070, +0.035]$, and Opus's by $-0.047$ with research-mode search. Opus answers cost
   about $8\times$ more with search (\$0.39 vs.\ \$0.05). Haiku formed a guess from the photo, then searched for that
@@ -144,29 +122,7 @@ solved none: it never stayed within four actions. On the 35 newer threads it sol
 interval 0.5--14.5\%). Haiku with limits and the symptoms-and-context Google search each solved 2. At this sample size
 the newer-period Solve Rates do not separate the systems.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-  xbar, width=0.78\columnwidth, height=6.6cm, bar width=6pt, xmin=0, xmax=58,
-  xlabel={\% of the 35 newer threads}, xlabel style={font=\small},
-  symbolic y coords={Google title,Google context,Sonnet,Haiku + limits,Opus,Opus + limits},
-  ytick=data, yticklabel style={font=\small}, xticklabel style={font=\small},
-  legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=1, draw=none},
-  nodes near coords, nodes near coords style={font=\tiny, xshift=1pt},
-  enlarge y limits=0.1]
-\addplot[fill=teal!60, draw=teal!80] coordinates {(8.6,Google title) (11.4,Google context) (31.4,Sonnet) (45.7,Haiku + limits) (45.7,Opus) (31.4,Opus + limits)};
-\addplot[fill=orange!70, draw=orange!90] coordinates {(0,Google title) (5.7,Google context) (0,Sonnet) (5.7,Haiku + limits) (0,Opus) (2.9,Opus + limits)};
-\legend{Safe working fix (checks 1--2), Solve Rate (all 4 checks)}
-\end{axis}
-\end{tikzpicture}
-\caption{On the held-out newer threads, the LLMs give a safe working fix far more often than Google, but almost
-none do so within the capacity limits. The Opus rows use high effort and the \texttt{guided-v2} prompt.}
-\label{fig:safefix}
-\end{figure}
-
-\paragraph{How much better than the baselines?} The gain is in knowing the fix, not in fitting it into four actions
-(\cref{fig:safefix}). The judge never flagged an answer as harmful when it matched the fix, in any system. So the safe
+\paragraph{How much better than the baselines?} The gain is in knowing the fix, not in fitting it into four actions. The judge never flagged an answer as harmful when it matched the fix, in any system. So the safe
 working fix rate equals the Fix column of \cref{tab:main}: harm flags fall on answers that already miss the fix. On
 the newer threads:
 \begin{itemize}

@@ -1,5 +1,30 @@
+\begin{table*}[t]
+\caption{Revisions: every item flagged in an earlier submission, and where this report addresses it.
+\Cref{app:feedback} gives each item in full.}
+\label{tab:revisions}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{l X >{\raggedright\arraybackslash}p{4.4cm}}
+\toprule
+Submission & Flagged item & Addressed in \\
+\midrule
+Proposal & Define ``preventable''; where does ground truth on today's rate come from? & \S\ref{sec:problem}, \S\ref{sec:field} \\
+Proposal & Define ``time-consuming''; consider cost and frequency constraints & \S\ref{sec:problem} \\
+Baselines / midpoint & Eight Reddit cases is a start: can you use more? & \S\ref{sec:data} (96 threads) \\
+Baselines / midpoint & Did you validate the LLM judge against humans? & \S\ref{sec:evalchain} (model checks), \S\ref{sec:rec} (human check: not yet done) \\
+Initial ML solution & State the classification metric & \S\ref{sec:evalchain} \\
+Initial ML solution & Should time and cost be model metrics? How are the LLM's estimates validated? & \S\ref{sec:problem}, \S\ref{sec:evalchain}, \S\ref{sec:field} \\
+Initial ML solution & Would a judge, or models, from another family differ? & \S\ref{sec:evalchain} (judge), \S\ref{sec:rec} (answering models) \\
+Evaluation, Part 2 & How would you check balance? Are you actually randomizing owners? & \S\ref{sec:field} \\
+Evaluation, Part 3 & The pilot question was leading, and reviewers were not blinded & \S\ref{sec:field}, \cref{app:pilot} \\
+Check-ins & Why the metric generalizes; showing two answers at once biases raters & \S\ref{sec:evalchain}, \S\ref{sec:field} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \section{Problem and scope}
 \label{sec:problem}
+
+\Cref{tab:revisions} lists the revisions made in response to earlier feedback.
 
 \paragraph{The problem.} Houseplants are common, and many owners lose plants to care mistakes that could have been
 prevented. According to one survey compilation, about half of plant owners say they have killed a

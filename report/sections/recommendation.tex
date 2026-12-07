@@ -26,7 +26,7 @@ other is to measure capacity in the trial, as adherence and purchases, instead o
 \paragraph{Limitations.}
 \begin{itemize}
   \item \textbf{Selected evaluation set.} Only threads where some fix worked enter the dataset, which favours
-  solvable cases. Each thread credits one fix, so other valid advice is scored as wrong.
+  solvable cases, and their posters are more engaged than typical owners. Each thread credits one fix.
   \item \textbf{LLM judge.} The judge is the same model as the system. Model-to-model checks agree, but
   no human has yet validated its fix, harm and cost calls. Its cost estimates are unverified.
   \item \textbf{Small, shifting samples.} With 35 held-out threads, the newer-period Solve Rates cannot separate the
@@ -35,7 +35,6 @@ other is to measure capacity in the trial, as adherence and purchases, instead o
   plant outcomes.
   \item \textbf{One model family.} All answering models are Claude models. We tried other families only as a
   classification baseline (Gemini) and as a judge.
-  \item \textbf{Population.} Reddit posters who return to confirm a fix are more engaged than typical owners.
 \end{itemize}
 
 \paragraph{What we would do next.}

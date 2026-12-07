@@ -1,13 +1,27 @@
 \section{Module 2 analysis: robustness to distribution shift}
 \label{sec:shift}
 
-Plant Doctor will run on photos and posts that differ from anything it was developed on. Owners' phone photos are not
-curated dataset images, and future posts are not past posts. We studied two shifts:
-\begin{enumerate}
-  \item from public datasets to owners' photos, for the image classifier;
-  \item from older to newer posts, for the LLM system.
-\end{enumerate}
-For each, we asked whether we can detect the shift and whether it changes our decisions.
+\paragraph{Why this topic.} Of the Module 2 topics, robustness to distribution shift is the one our own results
+kept pointing to. Plant Doctor is built on data that differs from what it will see in deployment, in two ways:
+\begin{itemize}
+  \item the classifier is trained on curated dataset photos but must read owners' phone photos, whose lighting and
+  framing course staff flagged early on;
+  \item the LLM system is selected on past posts and will answer future ones.
+\end{itemize}
+A fairness audit was not possible, because Reddit posts carry no demographic data. The field-evaluation design
+already has its own section.
+
+\paragraph{Methods, and why we expected them to help.}
+\begin{itemize}
+  \item \textbf{Photo shift: a domain classifier}~\cite{rabanser2019failing}. It reuses the frozen embeddings, needs
+  no labels for owners' photos, and gives a per-photo ``unfamiliar'' score. We compared it with the classifier's own
+  confidence, the standard baseline~\cite{hendrycks2017baseline}. We expected it to help the overall task: if the
+  score flagged wrong diagnoses, the classifier's output could be passed to the LLM, or shown to owners, only when
+  it is trustworthy, and could become useful again.
+  \item \textbf{Temporal shift: a re-analysis of the existing grades.} We ran a permutation test over threads,
+  pooling all eight Claude configurations, to separate a harder period from noise in one system. We expected it to
+  tell us how far to trust results from the selection period.
+\end{itemize}
 
 \subsection{Photo-source shift: can we tell when the classifier's diagnosis is unreliable?}
 
@@ -76,9 +90,6 @@ Reddit threads & 0.60 & \textbf{0.76} \\
 may partly detect that condition rather than mistakes in general. The mistake counts are small (24 and 65), and we
 used one embedding model and one training run.
 
-\paragraph{Decision.} These results support leaving the classifier out of the deployed system. With the
-\texttt{guided-v2} prompt it added nothing to the LLM's answers (\cref{sec:explore}), and its diagnoses on owners'
-photos are mostly wrong in ways we cannot flag reliably.
 
 \subsection{Temporal shift: are newer posts harder?}
 
@@ -103,11 +114,16 @@ and watering problems are a smaller share of them (37\% vs.\ 48\% by a keyword m
 There are two non-exclusive explanations. Newer threads may be genuinely harder. Or older threads may be partly
 memorized: posts from 2022--2024 are more likely to be in the models' training data, which would inflate the
 selection-period scores of every Claude model. We cannot separate the two with 35 threads, and the evidence is
-suggestive rather than conclusive. Either way, it has three consequences:
+suggestive rather than conclusive.
+
+\subsection{What the analysis changed, and what it did not}
 \begin{itemize}
-  \item \textbf{Optimism.} Selecting on older threads makes the chosen system look better than it will be, a
-  winner's curse on top of the shift. Its 13.1\% selection Solve Rate fell to 2.9\%.
-  \item \textbf{Monitoring.} A deployed system should be re-scored regularly on newly resolved threads. Labelling all
-  7,514 candidate threads cost about \$20, so a monthly refresh is cheap.
-  \item \textbf{The trial.} The expected effect in \cref{sec:field} uses the newer threads only.
+  \item \textbf{It did not change the deployed system.} The classifier was already out, because it added nothing to
+  the LLM's answers (\cref{sec:explore}). The analysis showed that a photo-source score cannot rescue it: its
+  diagnoses on owners' photos are mostly wrong in ways we cannot flag. So we dropped the plan for an ``unsure''-gated
+  classifier instead of building one.
+  \item \textbf{It changed how we read our results and plan the trial.} The selection-period Solve Rate is
+  optimistic, a winner's curse on top of the shift: 13.1\% fell to 2.9\%. So we treat the newer threads as the
+  estimate of future performance, and base the trial's expected effect on them (\cref{sec:field}). We also recommend
+  monthly re-scoring on newly resolved threads, which is cheap: labelling all 7,514 candidates cost about \$20.
 \end{itemize}

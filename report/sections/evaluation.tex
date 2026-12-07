@@ -58,15 +58,10 @@ advice when three things hold:
   \item the owner actually does it (capacity: short, cheap plans are the ones people follow).
 \end{itemize}
 The Solve Rate checks a proxy for each. This chain would break in five ways:
-\begin{enumerate}[label=(\roman*)]
-  \item \textbf{Only one valid fix is credited.} Each thread records the fix that worked, while a different valid
-  fix is scored as wrong.
-  \item \textbf{The evaluation set is easy.} Resolved threads are cases someone could solve.
-  \item \textbf{Short plans may not be followed either.}
-  \item \textbf{The judge may be biased.}
-  \item \textbf{Usual care may already find the fix.} The right fix appears somewhere in Google's top five results
-  for 83\% of our threads (\cref{sec:built}).
-\end{enumerate}
+(i)~only one valid fix is credited per thread; (ii)~resolved threads are cases someone could solve, so the set is
+easy; (iii)~short plans may not be followed either; (iv)~the judge may be biased; and (v)~usual care may already find
+the fix, since the right fix appears somewhere in Google's top five results for 83\% of our threads
+(\cref{sec:built}).
 Point~(v) is the reason the task metric is a difference against usual care, and why offline gains may not carry
 over to recovered plants.
 
