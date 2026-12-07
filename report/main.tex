@@ -1,0 +1,69 @@
+\documentclass{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2026}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\setlist{nosep,leftmargin=*}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,
+        breakindent=0pt,keepspaces=true,upquote=true}
+\newcommand{\repo}{\url{https://github.com/karannb/msml_10718}}
+
+\icmltitlerunning{Plant Doctor: an LLM Care Assistant for Sick Houseplants}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Plant Doctor: Building and Evaluating an LLM Care Assistant\\for Sick Houseplants}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Karan Bania}{cmu}
+    \icmlauthor{Martin Drieux}{cmu}
+    \icmlauthor{Devanshu Shah}{cmu}
+    \icmlauthor{Krish Vijayan}{cmu}
+  \end{icmlauthorlist}
+
+  \icmlcorrespondingauthor{Karan Bania}{kbania@andrew.cmu.edu}
+  \icmlaffiliation{cmu}{Carnegie Mellon University, Pittsburgh, PA, USA. Team MSML, 10-718 Machine Learning in Practice, Fall 2026}
+
+  \icmlkeywords{LLM evaluation, LLM-as-a-judge, distribution shift, field evaluation, plant health}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\input{sections/abstract}
+\input{sections/problem}
+\input{sections/evaluation}
+\input{sections/built}
+\input{sections/shift}
+\input{sections/field}
+\input{sections/recommendation}
+
+\bibliography{refs}
+\bibliographystyle{icml2026}
+
+\newpage
+\appendix
+\onecolumn
+\input{sections/appendix}
+
+\end{document}

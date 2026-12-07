@@ -1,0 +1,194 @@
+\section{What we built and the model comparison}
+\label{sec:built}
+
+\subsection{Data}
+\label{sec:data}
+
+\paragraph{Resolved Reddit threads (evaluation).} We collected threads from r/plantclinic, r/houseplants and r/plants
+through the Arctic Shift archive~\cite{arcticshift}, which keeps replies posted days or weeks after the post. The
+scrape worked as follows:
+\begin{itemize}
+  \item months were visited from newest to oldest, because older photos are increasingly deleted;
+  \item within each month, random days were drawn with a fixed seed, to cover every season;
+  \item a keyword rule kept health questions and dropped plant-ID and showcase posts.
+\end{itemize}
+Of 20,957 threads checked, 7,514 had a downloadable photo and a reply from the original poster (OP) to another user.
+Claude Sonnet 5.5 labelled each candidate thread, using our definitions and six hand-labelled examples. Only
+\emph{resolved} threads enter the dataset: OP followed a commenter's advice and reported that the plant improved.
+That is 96 threads, 1.3\% of candidates, posted between January 2022 and September 2026 (\cref{app:data}). To check
+the labels:
+\begin{itemize}
+  \item Claude re-read OP's confirmation in all 96 threads: about 90 are clear-cut and 5 borderline;
+  \item we read 10 threads by hand.
+\end{itemize}
+
+Our system answers in a single message, but only 43 of the 96 threads are a direct ``advice $\to$ it worked''
+exchange. We therefore cut each thread into three parts, without rewriting any text:
+\begin{itemize}
+  \item a \emph{question}: the title, OP's photos, and OP's own text written before the fix;
+  \item an \emph{answer}: other users' advice posted before OP's confirmation;
+  \item an \emph{outcome}: OP's confirmation.
+\end{itemize}
+Claude only selects passages. Code keeps a passage only if three checks pass:
+\begin{itemize}
+  \item it is an exact substring of the comment it came from;
+  \item it has the right author;
+  \item it sits on the right side of the confirmation in time.
+\end{itemize}
+These checks removed 12 passages. One of them would have leaked the outcome into the question. The dataset has 236
+photos, and 22 outcomes include an ``after'' photo.
+
+\paragraph{Labelled plant images (classifier).} We pooled four public datasets: Indoor Plant
+Disease~\cite{indoorplant}, Healthy and Wilted Houseplants~\cite{wilted}, PlantSeg~\cite{plantseg} and
+PlantDoc~\cite{plantdoc}. Their classes map to five conditions: healthy, watering, fungal/bacterial, pest and other.
+Near-duplicates, defined as DINOv2 cosine similarity $\geq 0.96$, were merged. Any group containing a test image was
+dropped. This left 12,129 training images, and a fixed 200-image test set drawn from three of the datasets.
+
+\subsection{The system and the baselines}
+
+\paragraph{Plant Doctor.} The deployed path is a single LLM call. It receives the owner's photos, title and text,
+and returns one main cause and a numbered plan. The final configuration is:
+\begin{itemize}
+  \item \textbf{Model:} Claude Opus 5.5 at high reasoning effort, with no web search and no classifier input.
+  \item \textbf{Prompt:} our \texttt{guided-v2+limits} system prompt (\cref{app:prompts}). It combines a checklist for
+  telling causes apart with the capacity rules stated explicitly: at most four numbered actions, each at most \$15,
+  and safety rules such as ``never change the watering without checking the soil''. The prompt also keeps the
+  earlier ``under 15 minutes a day'' rule, which the metric no longer checks.
+\end{itemize}
+We also built an image classifier: a logistic-regression head on frozen DINOv2 ViT-B/14 embeddings~\cite{dinov2}. We
+chose the regularization strength $C \in [0.001, 1]$ by validation balanced accuracy, which gave $C=0.01$. The head
+was tested both as an input to the LLM and in the shift analysis of \cref{sec:shift}.
+
+\paragraph{Baselines.}
+\begin{itemize}
+  \item \textbf{Google search (non-ML).} For each thread we ran two queries:
+  \begin{itemize}
+    \item a paraphrase of the title;
+    \item a description of the symptoms and the owner's care context.
+  \end{itemize}
+  That is 192 searches. We used the top five organic results, with no AI Overview, and excluded the source thread
+  and its copies. The first usable source's advice was graded by the same judge as every other system.
+  \item \textbf{Zero-shot LLM.} Claude Sonnet 5.5 with no system prompt: the general-purpose assistant an owner
+  could already ask.
+  \item \textbf{Zero-shot classification.} Gemini 3.1 Flash-Lite, labelling the 16 plant-and-condition classes of
+  the Indoor dataset. It reached 61\% accuracy.
+\end{itemize}
+
+\subsection{What we explored}
+\label{sec:explore}
+\Cref{app:results} lists every run. All Claude models are version 5.5. The prompt, search, model and classifier
+comparisons used a Sonnet 5.5 grader and an \emph{advice score}: 1 if following the answer's main advice would most likely have produced the fix, 0.5 if
+partly, and 0 otherwise. The limits comparison and the harm rates of the classifier bullet use the Opus judge.
+All comparisons are paired by thread, with 95\% bootstrap intervals or McNemar tests.
+\begin{itemize}
+  \item \textbf{Prompt elements did not help.} We tried 12 one-element changes to \texttt{guided-v2}. Seven added
+  something: plant-care notes, base rates of common causes, a differential-diagnosis step, a fixed format,
+  ``fix first'', a shorter limit, or answering the asked question. Five each removed one checklist item. None beat
+  \texttt{guided-v2} on the 32 development threads. At two answers per thread the noise level was about $\pm 0.05$
+  on the advice score, and the closest contenders were within $\pm 0.011$ in a six-answer rerun.
+  \item \textbf{Web search did not help, and cost more.} Reddit and its mirrors were blocked. Search changed Haiku's
+  advice score by $-0.016$ $[-0.070, +0.035]$, and Opus's by $-0.047$ with research-mode search. Opus answers cost
+  about $8\times$ more with search (\$0.39 vs.\ \$0.05). Haiku formed a guess from the photo, then searched for that
+  guess, so search confirmed misreadings rather than correcting them. For Opus, research pulled in other causes.
+  \item \textbf{The model is the lever that works.} We compared Opus at maximum effort with Haiku, both using
+  \texttt{guided-v2}, on all 96 threads. Opus improved the advice score by $+0.10$ $[+0.05, +0.16]$, and harmful
+  answers fell from 10\% to 2\%. High effort did as well as maximum effort at about a tenth of the cost.
+  \item \textbf{The classifier added nothing.} With \texttt{guided-v2}, adding its probabilities changed Haiku's
+  advice score by $-0.016$ $[-0.059, +0.027]$. It reduced harm only for Haiku without a system prompt.
+  \item \textbf{Telling the model the limits trades correctness for capacity.} Without them, systems almost never stayed
+  within four actions (0--5\% of answers), and answers averaged 8--10 actions. For Opus, adding the limits had these effects:
+  \begin{itemize}
+    \item actions per answer fell from 8.4 to 5.1;
+    \item solved cases rose from 0 to 7 of 96 (McNemar $p=0.016$; this run used our earlier rule with a
+    15-minute cap, and the current rule solves 9);
+    \item diagnoses correct or partly correct fell from 92\% to 79\% ($p=0.002$);
+    \item potential harm doubled, from 8\% to 16\% ($p=0.039$).
+  \end{itemize}
+  The limits push out multi-step fixes such as repotting a plant with root rot, which is often the fix that worked.
+\end{itemize}
+
+\begin{table*}[t]
+\caption{All ten systems on the same threads, graded by the same Opus 5.5 judge. Each column is the share of
+threads passing that check. Solve Rate is the share passing all four checks in the same answer. We selected on the
+older threads and evaluated the selected system (first row) once on the newer threads. ``Guided'' is our
+\texttt{guided-v2} prompt, ``limits'' adds the capacity rules, and ``+ clf.'' adds the image classifier's output.
+Both Opus rows use high reasoning effort.}
+\label{tab:main}
+\centering\small
+\begin{tabular}{l rrrrr rrrrr}
+\toprule
+ & \multicolumn{5}{c}{\textbf{Older: 2022--2024, 61 threads (selection)}} & \multicolumn{5}{c}{\textbf{Newer: 2025--2026, 35 threads (evaluation)}} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+System & Fix & No harm & $\le$4 act. & Cost & \textbf{Solve} & Fix & No harm & $\le$4 act. & Cost & \textbf{Solve} \\
+\midrule
+\textbf{Opus, guided + limits (ours)} & 49.2 & 90.2 & 32.8 & 96.7 & \textbf{13.1} (8) & 31.4 & 74.3 & 31.4 & 97.1 & \textbf{2.9} (1) \\
+Google, symptoms + context & 19.7 & 82.0 & 34.4 & 37.7 & 1.6 (1) & 11.4 & 68.6 & 51.4 & 48.6 & 5.7 (2) \\
+Sonnet + clf. & 54.1 & 88.5 & 1.6 & 52.5 & 1.6 (1) & 31.4 & 80.0 & 0.0 & 42.9 & 0.0 \\
+Haiku, guided + limits & 45.9 & 86.9 & 8.2 & 85.2 & 0.0 & 45.7 & 80.0 & 14.3 & 74.3 & 5.7 (2) \\
+Opus, guided & 68.9 & 95.1 & 0.0 & 57.4 & 0.0 & 45.7 & 85.7 & 0.0 & 51.4 & 0.0 \\
+Sonnet (zero-shot baseline) & 57.4 & 90.2 & 1.6 & 49.2 & 0.0 & 31.4 & 88.6 & 0.0 & 42.9 & 0.0 \\
+Haiku & 41.0 & 83.6 & 4.9 & 55.7 & 0.0 & 31.4 & 74.3 & 0.0 & 60.0 & 0.0 \\
+Haiku + clf. & 49.2 & 91.8 & 3.3 & 60.7 & 0.0 & 37.1 & 85.7 & 0.0 & 45.7 & 0.0 \\
+Haiku, guided & 49.2 & 90.2 & 3.3 & 65.6 & 0.0 & 37.1 & 82.9 & 0.0 & 57.1 & 0.0 \\
+Google, paraphrased title & 8.2 & 67.2 & 27.9 & 47.5 & 0.0 & 8.6 & 62.9 & 22.9 & 42.9 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Results}
+\label{sec:results}
+
+\Cref{tab:main} gives every system on both periods. Our selected system was Opus with \texttt{guided-v2+limits}.
+On the older threads it solved 8 of 61 (13.1\%). No other system solved more than 1, and Opus without the limits
+solved none: it never stayed within four actions. On the 35 newer threads it solved \textbf{1} (2.9\%; 95\% Wilson
+interval 0.5--14.5\%). Haiku with limits and the symptoms-and-context Google search each solved 2. At this sample size
+the newer-period Solve Rates do not separate the systems.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.78\columnwidth, height=6.6cm, bar width=6pt, xmin=0, xmax=58,
+  xlabel={\% of the 35 newer threads}, xlabel style={font=\small},
+  symbolic y coords={Google title,Google context,Sonnet,Haiku + limits,Opus,Opus + limits},
+  ytick=data, yticklabel style={font=\small}, xticklabel style={font=\small},
+  legend style={font=\footnotesize, at={(0.5,1.03)}, anchor=south, legend columns=1, draw=none},
+  nodes near coords, nodes near coords style={font=\tiny, xshift=1pt},
+  enlarge y limits=0.1]
+\addplot[fill=teal!60, draw=teal!80] coordinates {(8.6,Google title) (11.4,Google context) (31.4,Sonnet) (45.7,Haiku + limits) (45.7,Opus) (31.4,Opus + limits)};
+\addplot[fill=orange!70, draw=orange!90] coordinates {(0,Google title) (5.7,Google context) (0,Sonnet) (5.7,Haiku + limits) (0,Opus) (2.9,Opus + limits)};
+\legend{Safe working fix (checks 1--2), Solve Rate (all 4 checks)}
+\end{axis}
+\end{tikzpicture}
+\caption{On the held-out newer threads, the LLMs give a safe working fix far more often than Google, but almost
+none do so within the capacity limits. The Opus rows use high effort and the \texttt{guided-v2} prompt.}
+\label{fig:safefix}
+\end{figure}
+
+\paragraph{How much better than the baselines?} The gain is in knowing the fix, not in fitting it into four actions
+(\cref{fig:safefix}). The judge never flagged an answer as harmful when it matched the fix, in any system. So the safe
+working fix rate equals the Fix column of \cref{tab:main}: harm flags fall on answers that already miss the fix. On
+the newer threads:
+\begin{itemize}
+  \item our system gave a \emph{safe working fix} in 11 of 35 threads (31.4\%), against 4 (11.4\%) for the better
+  Google variant, a paired difference of $+20$ points (95\% bootstrap interval $[+6, +37]$);
+  \item Opus without the limits did better still: 16 of 35 (45.7\%) safe fixes, with less harm (14\% vs.\ 26\%).
+  None of its plans fit in four actions.
+\end{itemize}
+Every LLM matched the owner's fix far more often than the first usable Google result: 41--69\% against 8--20\% on
+the older threads. The right fix was usually \emph{somewhere} in Google's top five, though. Results recommended a
+central action of the fix in 80 of 96 threads for the context query. What search lacks is a single, complete, safe
+plan.
+
+\paragraph{Where the baselines do better.} On the newer threads:
+\begin{itemize}
+  \item Google's first source more often stayed within four actions (51\% vs.\ 31\%);
+  \item Haiku with limits matched the fix more often than Opus with limits (46\% vs.\ 31\%);
+  \item zero-shot Sonnet was the least harmful system (11\% flagged), against 26\% for our system.
+\end{itemize}
+The capacity rule also fails correct fixes that are inherently long, such as repotting a plant with root rot.
+
+\paragraph{Is it enough to deploy?} No. Our system leads on the selection threads and gives working fixes far
+more often than search. But on future posts it solves almost nothing within capacity, and a quarter of its answers
+on the newer threads are flagged as potentially harmful. It costs about \$47 per 1,000 answers, against \$1.2 for
+Haiku and \$18 for Sonnet. \Cref{sec:rec} gives our recommendation.

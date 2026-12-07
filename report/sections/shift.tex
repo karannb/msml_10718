@@ -1,0 +1,113 @@
+\section{Module 2 analysis: robustness to distribution shift}
+\label{sec:shift}
+
+Plant Doctor will run on photos and posts that differ from anything it was developed on. Owners' phone photos are not
+curated dataset images, and future posts are not past posts. We studied two shifts:
+\begin{enumerate}
+  \item from public datasets to owners' photos, for the image classifier;
+  \item from older to newer posts, for the LLM system.
+\end{enumerate}
+For each, we asked whether we can detect the shift and whether it changes our decisions.
+
+\subsection{Photo-source shift: can we tell when the classifier's diagnosis is unreliable?}
+
+\paragraph{The shift.} The condition classifier of \cref{sec:built} reaches 93\% balanced accuracy on the 200 public
+test photos. That number does not transfer:
+\begin{itemize}
+  \item \textbf{Across datasets.} Trained on the Indoor dataset alone, it scores 91\% on Indoor test photos but 40\%
+  on Wilted and on PlantSeg photos.
+  \item \textbf{On owners' photos.} On the 96 Reddit threads, with one diagnosis per thread averaged over its photos,
+  it is right in only 31 (32\%).
+\end{itemize}
+The Reddit condition labels are approximate: Claude Haiku mapped each thread's confirmed problem to the five
+conditions, and we spot-checked 12. The classifier stays confident while wrong, for example calling a cold-damaged
+Fatsia ``watering'' at about 99\%. Our plan was to make it say ``unsure'' on photos unlike its training data, rather
+than trust its own confidence~\cite{hendrycks2017baseline}.
+
+\paragraph{Method.} We trained a \emph{source classifier}, a domain classifier in the style of
+\citet{rabanser2019failing}. It is a logistic-regression head on the same frozen DINOv2 embeddings, and it predicts
+whether a photo comes from the public datasets or from Reddit. Its training data:
+\begin{itemize}
+  \item the 12,129 dataset photos, against 4,829 scraped Reddit photos;
+  \item Reddit photos split by thread;
+  \item the 96 evaluation threads and their near-duplicates removed;
+  \item $C=0.01$, chosen by class-balanced log-loss.
+\end{itemize}
+Its ``looks like Reddit'' logit is the candidate doubt score. We compare it with the condition classifier's own doubt
+score, $-\max_k p_k(x)$. We ask which of the two better ranks the condition classifier's wrong diagnoses above its
+right ones, measured by AUROC (0.5 is chance).
+
+\begin{table}[t]
+\caption{AUROC of two doubt scores. The source classifier recognizes owners' photos almost perfectly (a; the counts are Reddit / dataset
+photos), but it is worse than the condition classifier's own confidence at flagging that classifier's
+mistakes (b). Brackets: 95\% bootstrap intervals (10,000 resamples).}
+\label{tab:shift}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+\multicolumn{3}{l}{\textbf{(a) Recognizing Reddit photos} (source score)} \\
+Validation (779 / 2,140) & \multicolumn{2}{c}{0.995} \\
+Evaluation (214 / 200) & \multicolumn{2}{c}{0.987} \\
+\midrule
+\multicolumn{3}{l}{\textbf{(b) Flagging the classifier's mistakes}} \\
+ & Source score & Own confidence \\
+Dataset test & 0.40 & \textbf{0.88} \\
+\quad 24 wrong / 176 right & [0.28, 0.52] & [0.81, 0.94] \\
+Reddit threads & 0.60 & \textbf{0.76} \\
+\quad 65 wrong / 31 right & [0.47, 0.71] & [0.64, 0.87] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Findings.} \Cref{tab:shift} gives the results.
+\begin{itemize}
+  \item \textbf{The shift is real and easy to detect:} owners' photos are almost perfectly separable from the
+  training photos.
+  \item \textbf{Detecting the shift does not tell us which diagnoses to trust.} The source score does no better than
+  chance at flagging mistakes; both of its intervals contain 0.5. The classifier's own confidence does better, by
+  $+0.16$ AUROC on Reddit threads (paired 95\% interval $[+0.03, +0.30]$).
+  \item \textbf{An ``unsure'' rule based on photo source would mostly flag owner photos as unfamiliar.} This is our
+  inference from the near-perfect separation, since we did not set a threshold. Such a rule would abstain on most of
+  the photos the classifier is meant for.
+\end{itemize}
+
+\paragraph{Caveats.} 29 of the 31 Reddit threads the classifier gets right are watering problems, so its confidence
+may partly detect that condition rather than mistakes in general. The mistake counts are small (24 and 65), and we
+used one embedding model and one training run.
+
+\paragraph{Decision.} These results support leaving the classifier out of the deployed system. With the
+\texttt{guided-v2} prompt it added nothing to the LLM's answers (\cref{sec:explore}), and its diagnoses on owners'
+photos are mostly wrong in ways we cannot flag reliably.
+
+\subsection{Temporal shift: are newer posts harder?}
+
+Eight of the ten systems in \cref{tab:main} matched the fix clearly less often on the newer threads. The other
+two, Haiku with limits and the paraphrased-title Google baseline, were unchanged. To separate a harder period from noise in any one system, we averaged eight LLM
+configurations (all Claude rows of \cref{tab:main}) per thread. We then compared older and newer threads with a
+permutation test on threads (20,000 permutations):
+\begin{itemize}
+  \item \textbf{Fix match} fell from 51.8\% to 36.4\% of answers ($-15$ points, $p=0.07$).
+  \item \textbf{Correct diagnoses} (the judge grades the answer's main cause as the confirmed problem) fell from
+  56.4\% to 41.4\% ($p=0.08$).
+  \item \textbf{Potential harm} rose from 10.5\% to 18.6\% ($p=0.13$).
+\end{itemize}
+The newer questions are somewhat longer (median 89 vs.\ 59 words) and carry more photos (2.7 vs.\ 2.3 per thread),
+and watering problems are a smaller share of them (37\% vs.\ 48\% by a keyword match on the confirmed problem). Two observations argue against case mix as the whole story:
+\begin{itemize}
+  \item the drop appears both within watering problems (58\% $\to$ 39\% fix match) and within the rest
+  (47\% $\to$ 35\%);
+  \item the context Google baseline, which involves no LLM answer, dropped too (20\% $\to$ 11\%).
+\end{itemize}
+
+There are two non-exclusive explanations. Newer threads may be genuinely harder. Or older threads may be partly
+memorized: posts from 2022--2024 are more likely to be in the models' training data, which would inflate the
+selection-period scores of every Claude model. We cannot separate the two with 35 threads, and the evidence is
+suggestive rather than conclusive. Either way, it has three consequences:
+\begin{itemize}
+  \item \textbf{Optimism.} Selecting on older threads makes the chosen system look better than it will be, a
+  winner's curse on top of the shift. Its 13.1\% selection Solve Rate fell to 2.9\%.
+  \item \textbf{Monitoring.} A deployed system should be re-scored regularly on newly resolved threads. Labelling all
+  7,514 candidate threads cost about \$20, so a monthly refresh is cheap.
+  \item \textbf{The trial.} The expected effect in \cref{sec:field} uses the newer threads only.
+\end{itemize}

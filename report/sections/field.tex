@@ -1,0 +1,143 @@
+\section{Field evaluation: design and pilot}
+\label{sec:field}
+
+\subsection{Trial design}
+
+\paragraph{Causal question.} Does offering indoor-plant owners Plant Doctor increase the share of sick plants that
+recover within 28 days? The comparison is with what owners do today: search Google or Reddit, ask a friend or a
+chatbot, or use their own judgement. The population is adults with an indoor potted plant that currently shows a
+problem, who can photograph it weekly for four weeks. They are recruited in plant subreddits and Facebook houseplant
+groups (with moderator approval), and in Pittsburgh plant shops.
+
+\paragraph{Unit of randomization.} We randomize owners, with one owner and one plant per household. Advice changes
+how an owner cares for all of their plants, and plants in one home share light, watering and pests. If we
+randomized plants, the advice would also reach control plants.
+
+\paragraph{How we randomize and check balance.} Course staff asked how we would actually randomize and check
+balance. The procedure has four steps.
+\begin{enumerate}
+  \item \textbf{Intake.} The owner submits photos and an intake form. From it we record the stratum before any
+  assignment: problem type (watering, pests, light/temperature, other) and severity (mild, severe), giving 8 strata.
+  \item \textbf{Assignment.} Within each stratum, owners are assigned in randomly permuted blocks of 2 and 4, so that
+  the arms stay equal within strata and the next assignment cannot be predicted. A team member who does not recruit
+  generates the sequence by computer before enrolment starts. The app reveals the arm only after the intake is
+  submitted.
+  \item \textbf{Balance check, after randomization and before follow-up.} We compare the arms on the number of
+  owners in every stratum, and on baseline covariates recorded at intake: plant type, owner experience, number of
+  plants, recruitment channel, enrolment month and photo count. The check is a table of standardized mean
+  differences, not significance tests. It only confirms that randomization worked. Any imbalance with
+  $|\mathrm{SMD}| > 0.1$ is reported and checked in a sensitivity analysis.
+  \item \textbf{Analysis.} The risk difference in recovery, analysed by intention to treat. It comes from a
+  regression on arm, strata and covariates fixed in the pre-registration (plant type, owner experience, recruitment
+  channel), with robust standard errors.
+\end{enumerate}
+
+\paragraph{Arms.} There are two arms, and both use the same app, weekly photos and a weekly check-in (what was done
+for the plant, which sources were used, what was bought).
+\begin{itemize}
+  \item \textbf{Control (usual care, wait-list).} No diagnosis or advice. Owners get the assistant after day 28.
+  \item \textbf{Treatment.} Plant Doctor's diagnosis and plan, at intake and after each weekly photo.
+\end{itemize}
+We test one version of the system, the one selected in \cref{sec:built}. We leave out the classifier, which did not
+help offline (\cref{sec:shift}).
+
+\paragraph{Outcomes.} The \textbf{primary outcome} is recovery at day 28. Two plant experts, blinded to arm, compare
+each plant's day-0 and day-28 photos and judge it better, the same or worse. Recovered means better, and a dead
+plant counts as not recovered. Photos follow a fixed protocol: same spot, daylight, whole plant plus a close-up. A
+third expert settles disagreements. The experts also guess each plant's arm, which checks that the blinding held.
+The \textbf{secondary outcomes} come from data we already collect:
+\begin{itemize}
+  \item \textbf{harm:} the plant is worse or dead at day 28, or an owner reports harm such as a pet exposed to a
+  product;
+  \item \textbf{adherence:} in the treatment arm, the share of recommended steps the owner did;
+  \item \textbf{cost:} dollars spent on the plant, from the purchases recorded in the check-in. Following course
+  feedback, this measures cost as a task outcome, and it also tests the judge's cost estimates.
+\end{itemize}
+
+\paragraph{Power.} The settings are two-sided $\alpha=0.05$, 80\% power and 20\% attrition. Today's recovery rate
+is unknown, because Reddit only shows threads with a reported outcome, so the control arm will measure it. We assume
+50\%, which maximizes variance.
+
+The expected effect is built from three numbers:
+\begin{itemize}
+  \item \textbf{Safe working fix:} on the held-out newer threads, our system gives a safe working fix to 20 more owners
+  in 100 than the first usable Google result (\cref{sec:results}).
+  \item \textbf{Adherence (assumption):} 70\% of owners follow the advice.
+  \item \textbf{Lift (assumption):} following a working fix raises the chance of recovery by 50 points.
+\end{itemize}
+Together these give about $0.20 \times 0.7 \times 0.5 \approx 7$ points (50\% $\to$ 57\%). This is likely
+optimistic, for three reasons. The judge is the same model as the system. Usual care includes Reddit replies and
+chatbots, not only Google. And the newer-thread estimate is uncertain, with a 95\% interval of $[+6, +37]$.
+We use the safe-working-fix gain because the trial measures capacity directly, through adherence. On the Solve
+Rate, which also checks capacity, there is no gain over Google (1 vs.\ 2 of 35). The 70\% adherence is also
+optimistic, since about two-thirds of our plans (65 of 96) exceed four actions. \Cref{app:power} therefore gives the sample size for
+effects down to 3 points.
+
+\textbf{To detect a 7-percentage-point effect on 28-day recovery (50\% $\to$ 57\%) at 80\% power, we need 995
+owners per arm (796 analysable), which at our rate of 25 owners per week across both arms is 80 weeks of
+enrolment, plus 4 weeks of follow-up.} The 25 per week assumes that about 1.5\% of the roughly 200 daily help
+posts in the three subreddits enrol (about 20 a week), plus 5 local owners. With the sample we could realistically enrol in 8 weeks (100 per arm), the minimum detectable effect is 21 points.
+A full trial needs a partner with more reach, such as a plant-care app or shop chain.
+
+\paragraph{Risks to validity and what we would do.}
+\begin{itemize}
+  \item \textbf{Different drop-out by arm.} The wait-list keeps control owners engaged, and everyone receives \$10
+  for the day-28 photo, whatever the outcome. For owners who still drop out, we use the last weekly photo and report
+  best- and worst-case bounds.
+  \item \textbf{Non-adherence.} Intention to treat is primary, and adherence is reported.
+  \item \textbf{Contamination.} One owner per household, recruitment across many communities, and the control
+  owners' sources recorded.
+  \item \textbf{Season.} The arms run concurrently, and the analysis adjusts for enrolment month.
+  \item \textbf{Harm from the advice.} A rule-based safety filter screens plans. An outside expert reviews harms
+  every 200 owners. The trial pauses on any serious adverse event, or if deaths in the treatment arm exceed control
+  at one-sided $p<0.05$.
+  \item \textbf{Who volunteers.} Forum users are more engaged than typical owners, so we report who enrolled and do
+  not generalize beyond them. Informed consent and IRB approval come before enrolment.
+\end{itemize}
+
+\subsection{Pilot}
+
+\paragraph{What we ran.} We could not enrol owners and wait 28 days within the course, so our pilot tested the
+outcome measurement and the expert pipeline on five real Reddit cases. For each case we prepared:
+\begin{itemize}
+  \item the owner's photos, a short description and the owner's current routine;
+  \item a proposed plan adapted from our selected system, without disclosing its source.
+\end{itemize}
+Plant experts were asked: ``Would switching to the proposed plan give this plant a better chance of looking
+healthier in four weeks?'' The answers were Worse, Same or Better. Each reviewer saw the cases in a different random
+order. We emailed 60 people (plant-science students and researchers, and master gardeners). Nine replied, and four
+rated all five cases.
+
+\paragraph{Results.} The four reviewers gave 20 ratings: \textbf{14 Better, 5 Same and 1 Worse}. Every case got at
+least two Better ratings (\cref{tab:pilot} in \cref{app:pilot}). The one Worse rating was for a monstera wilting after
+cold exposure. The question was leading and named the plan as a proposed change, so these counts likely overstate
+support for the plans.
+
+
+\paragraph{What the pilot tells us about each component.}
+\begin{itemize}
+  \item \textbf{Recruitment.} Expert recruitment is slow: 4 complete responses from 60 emails by November 30.
+  The trial's two raters and third rater must be paid and contracted in advance, not found by cold email.
+  \item \textbf{Outcome measure.} Reviewers were willing to judge a plant's prospects from owner photos and a short
+  description. That is not the trial's before/after photo rating, which the pilot did not test.
+  \item \textbf{Randomization, arms and power.} These were not exercised: there were no owners, no arms and no
+  outcomes.
+  \item \textbf{Risks.} The pilot did not ask about harm directly. The single Worse rating is its only signal of
+  possible harm.
+\end{itemize}
+
+\paragraph{What was wrong with it, and the revised protocol.} Course staff pointed out two problems with the
+question. It is \emph{leading}: it asks whether switching to the proposed plan would help. And reviewers were not
+blinded, because they saw a single plan against the status quo. In our check-in, staff also noted that showing two
+answers side by side can bias the choice. The revised protocol therefore has four rules:
+\begin{itemize}
+  \item each reviewer is randomly assigned, case by case, to rate either our plan or the advice Reddit commenters
+  gave (our stand-in for usual care), never both;
+  \item both are rewritten in the same format with no source;
+  \item the question is neutral: ``If the owner follows this plan, how likely is the plant to look healthier in four
+  weeks?'' (5-point scale);
+  \item each case gets at least two reviewers per arm.
+\end{itemize}
+The comparison is then the mean rating by arm. Since the Reddit advice is the advice that worked, this control is a
+best case for usual care. Results from the revised round are not reported here. \Cref{app:pilot} gives both
+protocols.

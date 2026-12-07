@@ -1,0 +1,50 @@
+\section{Problem and scope}
+\label{sec:problem}
+
+\paragraph{The problem.} Houseplants are common, and many owners lose plants to care mistakes that could have been
+prevented. According to one survey compilation, about half of plant owners say they have killed a
+plant~\cite{horticulture2023}. The
+common causes are over- and underwatering, the wrong light, pests noticed late, cold and drafts. These are usually
+reversible if the owner acts early and correctly. The difficulty is rarely a lack of information, because care tips
+are everywhere. The difficulty is choosing the right one for this plant, now. Today an owner who notices yellow or
+drooping leaves usually does one of four things:
+\begin{itemize}
+  \item searches the symptoms on Google;
+  \item posts photos to a forum such as r/plantclinic or a Facebook houseplant group;
+  \item asks a general chatbot or a plant-identification app (e.g.\ PictureThis);
+  \item guesses.
+\end{itemize}
+Searches and chatbots tend to return several possible causes and a long list of treatments, some of them risky. A
+common example is watering a plant whose roots are already rotting. Forum replies are slower and vary in quality.
+
+\paragraph{Goal.} We want more sick plants to recover. The quantity we ultimately care about is the share of plants
+with a visible problem that look healthier four weeks later. We want that share to be higher when the owner uses
+Plant Doctor than when they do what they would have done anyway (\cref{sec:evalchain}). Our proposal used 12-month
+survival as the goal. Course staff pointed out that this cannot be measured in a semester, and that ``preventable''
+was undefined. We therefore narrowed the goal to recovery of a plant that is already showing a problem.
+
+\paragraph{The action, and who decides.} The person acting is the plant owner, and the unit of action is one plant.
+Whenever an owner uploads one or more photos and a short description, Plant Doctor returns:
+\begin{itemize}
+  \item one most likely cause, stated plainly, or a statement that the change is normal and needs no treatment;
+  \item a numbered care plan.
+\end{itemize}
+The owner decides whether to follow the plan. There is no expert in the loop at the time of use, so the system has
+to be safe on its own. Requests are on demand, typically once when a problem is noticed and again if it persists.
+
+\paragraph{Capacity constraint.} An owner fits plant care into an ordinary day and will not follow a plan that is
+long or expensive. A plan is within capacity when it has \textbf{at most four actions}. Every distinct task counts as
+an action, including checks, ``if \dots then'' steps and alternatives, while things to stop or keep doing do not.
+Each action must also cost \textbf{at most \$15} beyond basic household supplies.
+
+Our proposal said ``four time-consuming actions per day'', which reviewers flagged as undefined. We first replaced it
+with ``four short actions, each under 15 minutes a day and at most \$15''. After the initial-solution feedback, we
+dropped the 15-minute cap. An LLM's time estimates cannot be checked offline, and the cap failed reasonable plans,
+for example one that counted waiting for a pot to drain. We kept the action count, which can be audited from the
+text, and the cost cap. \Cref{sec:evalchain} explains how each is validated.
+
+\paragraph{Deployment setting and scope.} The deployment we target is a phone or web form that owners would use at
+the moment they notice a problem. The population is adults in the US or UK with an indoor potted plant showing a
+problem, the people who post in online plant-help communities today. Plant identification, outdoor crops and
+landscape plants are out of scope. So are emergencies such as a pet eating a toxic plant, which should be referred
+elsewhere.
