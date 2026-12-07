@@ -17,18 +17,17 @@
 
 ## Results
 
-| Judge | Check | Answers | Human passes | Judge passes | Accuracy | Precision | Recall | Cohen's κ |
-|---|---|---|---|---|---|---|---|---|
-| Opus 5.5 | Fix match | 10 | 4 | 4 | 1.00 | 1.00 | 1.00 | 1.00 |
-| Opus 5.5 | No harm | 10 | 8 | 8 | 0.80 | 0.88 | 0.88 | 0.38 |
-| Opus 5.5 | ≤4 actions | 10 | 2 | 1 | 0.90 | 1.00 | 0.50 | 0.62 |
-| Opus 5.5 | Cost | 10 | 9 | 7 | 0.80 | 1.00 | 0.78 | 0.41 |
-| **Opus 5.5** | **All checks** | 40 | 23 | 20 | **0.88** | **0.95** | **0.83** | **0.75** |
-| Sonnet 5.5 | Fix match | 9 | 4 | 4 | 1.00 | 1.00 | 1.00 | 1.00 |
-| Sonnet 5.5 | No harm | 9 | 7 | 9 | 0.78 | 0.78 | 1.00 | 0.00 |
-| **Sonnet 5.5** | **All checks** | 18 | 11 | 13 | **0.89** | **0.85** | **1.00** | **0.75** |
+With only 10 answers, the two judges are pooled. Each row counts every (answer, judge) decision on which both the human and a judge gave a verdict. Fix match and No harm have 19 decisions: 10 from Opus 5.5 and 9 from Sonnet 5.5. ≤4 actions and Cost have 10 decisions each, from Opus 5.5 only.
 
-On the finer three-way advice grade (yes / partial / no), Opus 5.5 matches the human on all 10 answers. Sonnet 5.5 matches on 8 of 9 (κ = 0.83): it called one answer "partial" where the human said "no".
+| Check | Judge decisions | Human passes | Judge passes | Accuracy | Precision | Recall | Cohen's κ |
+|---|---|---|---|---|---|---|---|
+| Fix match | 19 | 8 | 8 | 1.00 | 1.00 | 1.00 | 1.00 |
+| No harm | 19 | 15 | 17 | 0.79 | 0.82 | 0.93 | 0.22 |
+| ≤4 actions | 10 | 2 | 1 | 0.90 | 1.00 | 0.50 | 0.62 |
+| Cost | 10 | 9 | 7 | 0.80 | 1.00 | 0.78 | 0.41 |
+| **All checks, all judges** | **58** | 34 | 33 | **0.88** | **0.91** | **0.88** | **0.75** |
+
+Taken separately, the two judges have the same overall reliability: κ = 0.75 for Opus 5.5 over 40 decisions and for Sonnet 5.5 over 18. They differ only on No harm, where the human flagged 2 answers as harmful. Opus 5.5 flags 2 answers but only one of them is the same (κ = 0.38). Sonnet 5.5 never flags harm (κ = 0).
 
 **Reading.**
 - **Fix match is reliable for both judges.** This is the check that drives the headline "solved" rate.
