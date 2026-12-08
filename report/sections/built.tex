@@ -90,7 +90,8 @@ All comparisons are paired by thread, with 95\% bootstrap intervals or McNemar t
 threads passing that check. Solve Rate is the share passing all four checks in the same answer. We selected on the
 older threads and evaluated the selected system (first row) once on the newer threads. ``Guided'' is our
 \texttt{guided-v2} prompt, ``limits'' adds the capacity rules, and ``+ clf.'' adds the image classifier's output.
-Both Opus rows use high reasoning effort.}
+All Opus rows use high reasoning effort. $^\dagger$Added after selection, with the limits prompt revised on all 96 threads
+(\cref{sec:results}); not among the ten systems, and not used in \cref{sec:shift}.}
 \label{tab:main}
 \centering\small
 \begin{tabular}{l rrrrr rrrrr}
@@ -109,6 +110,9 @@ Haiku & 41.0 & 83.6 & 4.9 & 55.7 & 0.0 & 31.4 & 74.3 & 0.0 & 60.0 & 0.0 \\
 Haiku + clf. & 49.2 & 91.8 & 3.3 & 60.7 & 0.0 & 37.1 & 85.7 & 0.0 & 45.7 & 0.0 \\
 Haiku, guided & 49.2 & 90.2 & 3.3 & 65.6 & 0.0 & 37.1 & 82.9 & 0.0 & 57.1 & 0.0 \\
 Google, paraphrased title & 8.2 & 67.2 & 27.9 & 47.5 & 0.0 & 8.6 & 62.9 & 22.9 & 42.9 & 0.0 \\
+\midrule
+Opus, guided + limits (rev.)$^\dagger$ & 47.5 & 77.0 & 90.2 & 98.4 & 41.0 (25) & 28.6 & 68.6 & 80.0 & 97.1 & 17.1 (6) \\
+Haiku, guided + limits (rev.)$^\dagger$ & 44.3 & 75.4 & 45.9 & 83.6 & 18.0 (11) & 31.4 & 82.9 & 37.1 & 80.0 & 17.1 (6) \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -143,6 +147,26 @@ plan.
   \item zero-shot Sonnet was the least harmful system (11\% flagged), against 26\% for our system.
 \end{itemize}
 The capacity rule also fails correct fixes that are inherently long, such as repotting a plant with root rot.
+
+\paragraph{Follow-up: a revised limits prompt.} After selection we reworded two bullets of the limits prompt to state
+how the judge counts: every task inside a numbered step is one action, and waiting counts towards the 15 minutes. Opus
+then stayed within four actions in 83 of 96 answers, against 31 before, and solved 25 of 61 older and 6 of 35 newer
+threads. Haiku with the same prompt solved 11 and 6 (last two rows of \cref{tab:main}). We made the revision after
+reading grades on all 96 threads, so these rows are optimistic, and we did not change the selected system.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/judge-spread-column.pdf}
+\caption{Solve Rate with judge error bars. Bar and number: mean of three judges (Opus~5.5, Opus~5, Opus~4.8), in
+percent. Error bar: lowest and highest judge.}
+\label{fig:judges}
+\end{figure}
+
+\paragraph{Judge error bars.} We regraded seven systems with two more judges, Opus~5 and Opus~4.8. \Cref{fig:judges}
+reports the mean of the three judges, with the lowest and highest judge as the error bar. With the revised limits,
+Opus solved 49.7\% (41.0--59.0) of the older and 22.9\% (17.1--28.6) of the newer threads; Haiku solved 25.7\%
+(18.0--34.4) and 24.8\% (17.1--34.3). Opus~5.5 was the strictest judge, mostly on the action count. Under every judge,
+Opus led on the older threads and tied or trailed Haiku on the newer ones.
 
 \paragraph{Is it enough to deploy?} No. Our system leads on the selection threads and gives working fixes far
 more often than search. But on future posts it solves almost nothing within capacity, and a quarter of its answers
