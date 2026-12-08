@@ -24,20 +24,23 @@
 \setlist{nosep,leftmargin=*}
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,frame=single,
         breakindent=0pt,keepspaces=true,upquote=true}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\-}\makeatother
 \newcommand{\repo}{\url{https://github.com/karannb/msml_10718}}
 
-\icmltitlerunning{Plant Doctor: an LLM Care Assistant for Sick Houseplants}
+\icmltitlerunning{Plant Doctor}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Plant Doctor: Building and Evaluating an LLM Care Assistant\\for Sick Houseplants}
+  \icmltitle{Plant Doctor}
+
+  \icmlsetsymbol{equal}{*}
 
   \begin{icmlauthorlist}
-    \icmlauthor{Karan Bania}{cmu}
-    \icmlauthor{Martin Drieux}{cmu}
-    \icmlauthor{Devanshu Shah}{cmu}
-    \icmlauthor{Krish Vijayan}{cmu}
+    \icmlauthor{Karan Bania}{equal,cmu}
+    \icmlauthor{Martin Drieux}{equal,cmu}
+    \icmlauthor{Devanshu Shah}{equal,cmu}
+    \icmlauthor{Krish Vijayan}{equal,cmu}
   \end{icmlauthorlist}
 
   \icmlcorrespondingauthor{Karan Bania}{kbania@andrew.cmu.edu}
@@ -48,7 +51,7 @@
   \vskip 0.3in
 ]
 
-\printAffiliationsAndNotice{Code, data and documentation: \url{https://github.com/karannb/msml_10718} (report sources in \texttt{report/} on branch \texttt{final-report}).}
+\printAffiliationsAndNotice{\textsuperscript{*}Equal contribution. Code, data and documentation: \url{https://github.com/karannb/msml_10718} (report sources in \texttt{report/} on branch \texttt{final-report}).}
 
 \input{sections/abstract}
 \input{sections/problem}

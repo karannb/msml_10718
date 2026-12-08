@@ -1,13 +1,14 @@
 \begin{abstract}
-Plant Doctor takes a houseplant owner's photos and description, and is instructed to return one likely cause and a
-care plan of at most four short, inexpensive actions. We built a dataset of 96 Reddit threads in which the owner
-reported that a commenter's fix worked. We then scored ten systems against those fixes, using an LLM judge that
-checks the advice, its safety and the owner's capacity. Claude Opus 5.5 with a capacity-aware prompt was selected on
-threads from 2022--2024. On held-out threads from 2025--2026, it gave a safe working fix in 31\% of cases, against
-11\% for the first usable Google result. It met the full capacity-constrained criterion in only 1 of 35 cases,
-against 2 for Google. A distribution-shift analysis found that an image classifier trained on public datasets fails on owners' photos,
-that detecting unfamiliar photos does not show which of its diagnoses to trust, and that most systems scored lower on
-newer threads. We designed a randomized trial comparing 28-day plant recovery under the assistant and under usual care. It would
-need about 2,000 owners. We recommend against deploying the system as
-unsupervised advice until the trial and a human check of the judge are done.
+This report describes Plant Doctor, an AI-assisted plant care system, and how we evaluated it. Plant Doctor takes a
+houseplant owner's photos and description, and is instructed to return one likely cause and a care plan of at most
+four short, inexpensive actions. We curated a dataset of 96 Reddit threads in which the owner confirmed which advice
+worked. We used it to score ten systems, including large language models (LLMs) and Google search. An LLM judge
+checks whether each answer matches the advice that worked, whether it is safe, and whether it fits the limits on
+actions and cost. Our system matched the advice that worked more often than Google search did, but rarely within the
+four-action limit. A distribution-shift analysis found that an image classifier trained on public datasets fails on
+owners' photos, that detecting unfamiliar photos does not show which of its diagnoses to trust, and that most systems
+scored lower on newer threads. We designed a randomized trial comparing 28-day plant recovery between owners offered
+Plant Doctor and owners who seek help as they do today. A person's labels on a sample of answers agreed with the judge on
+whether the advice matched, and less often on harm. We recommend against deploying the system as unsupervised advice
+until the trial is done and the human check of the judge is extended.
 \end{abstract}

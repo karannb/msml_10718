@@ -8,23 +8,25 @@
 Arctic Shift archive~\cite{arcticshift}. We sampled newest months first, on random days within each month, and a
 keyword rule kept health questions. Of 20,957 threads checked, 7,514 had a downloadable photo and a reply from the
 original poster (OP) to another user. Claude Sonnet 5.5 labelled each candidate. Only \emph{resolved} threads enter
-the dataset, where OP followed a commenter's advice and reported that the plant improved: 96 threads (1.3\%), posted
-January 2022 to September 2026. Claude re-read all 96 confirmations, finding about 90 clear-cut and 5 borderline, and
-we read 10 by hand.
+the dataset, where OP followed a commenter's advice and reported that the plant improved. There are 96 such threads (1.3\%),
+posted January 2022 to September 2026. Claude re-read all 96 confirmations, finding about 90 clear-cut and 5 borderline, and
+we read 10 by hand. Claude also summarized the confirmed problem in each thread. These summaries involve watering in
+40 threads, light in 21, the pot or repotting in 17 and pests in 14, and a thread can involve more than one. In 7
+threads the change was normal and needed no treatment.
 
-Only 43 threads are a direct ``advice $\to$ it worked'' exchange, so we cut each thread, verbatim, into three parts:
+Only 43 threads are a direct ``advice $\to$ it worked'' exchange, so we cut each thread, verbatim, into three parts.
 \begin{itemize}
-  \item a \emph{question}: the title, photos and OP's text before the fix;
-  \item an \emph{answer}: others' advice before OP's confirmation;
-  \item an \emph{outcome}: the confirmation.
+  \item a \emph{question}, made of the title, photos and OP's text before the fix;
+  \item an \emph{answer}, made of others' advice before OP's confirmation;
+  \item an \emph{outcome}, which is the confirmation.
 \end{itemize}
 Claude only selects passages. Code keeps a passage only if it is an exact substring of its comment, has the right
 author, and sits on the right side of the confirmation in time. These checks removed 12 passages, one of which would
 have leaked the outcome into the question. \Cref{app:data} gives the funnel, labels and schema.
 
-\paragraph{Labelled plant images (classifier).} We pooled four public datasets: Indoor Plant
+\paragraph{Labelled plant images (classifier).} We pooled four public datasets, Indoor Plant
 Disease~\cite{indoorplant}, Healthy and Wilted Houseplants~\cite{wilted}, PlantSeg~\cite{plantseg} and
-PlantDoc~\cite{plantdoc}. Their classes map to five conditions: healthy, watering, fungal/bacterial, pest and other.
+PlantDoc~\cite{plantdoc}. We mapped their classes to five conditions, namely healthy, watering, fungal/bacterial, pest and other.
 After merging near-duplicates (DINOv2 cosine $\geq 0.96$) and removing copies of test images, 12,129 training images
 remain, plus a fixed 200-image test set.
 

@@ -1,5 +1,5 @@
 \begin{table*}[t]
-\caption{Revisions: every item flagged in an earlier submission, and where this report addresses it.
+\caption{Items flagged in earlier submissions, and where this report addresses each one.
 \Cref{app:feedback} gives each item in full.}
 \label{tab:revisions}
 \centering\footnotesize
@@ -9,8 +9,8 @@ Submission & Flagged item & Addressed in \\
 \midrule
 Proposal & Define ``preventable''; where does ground truth on today's rate come from? & \S\ref{sec:problem}, \S\ref{sec:field} \\
 Proposal & Define ``time-consuming''; consider cost and frequency constraints & \S\ref{sec:problem} \\
-Baselines / midpoint & Eight Reddit cases is a start: can you use more? & \S\ref{sec:data} (96 threads) \\
-Baselines / midpoint & Did you validate the LLM judge against humans? & \S\ref{sec:evalchain} (model checks), \S\ref{sec:rec} (human check: not yet done) \\
+Baselines / midpoint & Eight Reddit cases is a start. Can you use more? & \S\ref{sec:data} (96 threads) \\
+Baselines / midpoint & Did you validate the LLM judge against humans? & \S\ref{sec:evalchain} (model checks and a human check, \cref{tab:judgeval}), \S\ref{sec:rec} \\
 Initial ML solution & State the classification metric & \S\ref{sec:evalchain} \\
 Initial ML solution & Should time and cost be model metrics? How are the LLM's estimates validated? & \S\ref{sec:problem}, \S\ref{sec:evalchain}, \S\ref{sec:field} \\
 Initial ML solution & Would a judge, or models, from another family differ? & \S\ref{sec:evalchain} (judge), \S\ref{sec:rec} (answering models) \\
@@ -26,36 +26,36 @@ Check-ins & Why the metric generalizes; showing two answers at once biases rater
 
 \Cref{tab:revisions} lists the revisions made in response to earlier feedback.
 
-\paragraph{The problem.} Houseplants are common, and many owners lose plants to care mistakes that could have been
-prevented. According to one survey compilation, about half of plant owners say they have killed a
-plant~\cite{horticulture2023}. The
-common causes are over- and underwatering, the wrong light, pests noticed late, cold and drafts. These are usually
-reversible if the owner acts early and correctly. The difficulty is rarely a lack of information, because care tips
-are everywhere. The difficulty is choosing the right one for this plant, now. Today an owner who notices yellow or
-drooping leaves usually does one of four things:
-\begin{itemize}
-  \item searches the symptoms on Google;
-  \item posts photos to a forum such as r/plantclinic or a Facebook houseplant group;
-  \item asks a general chatbot or a plant-identification app (e.g.\ PictureThis);
-  \item guesses.
-\end{itemize}
-Searches and chatbots tend to return several possible causes and a long list of treatments, some of them risky. A
-common example is watering a plant whose roots are already rotting. Forum replies are slower and vary in quality.
+\paragraph{The problem.} Many houseplant owners lose plants. In one survey compilation, about half of plant owners
+say they have killed a plant~\cite{horticulture2023}. A University of Maryland Extension guide names overwatering as
+the number one killer of houseplants. It lists other common causes, including poor drainage, low humidity, low light,
+drafts, overfertilizing, ignored pests and a pot-bound plant~\cite{cormany2021}. Indoors, the owner controls all of
+these conditions~\cite{steil2024}, so an owner who identifies the cause can correct it. Watering was also the most
+frequent confirmed problem in our own dataset (\cref{sec:data}).
 
-\paragraph{Goal.} We want more sick plants to recover. The quantity we ultimately care about is the share of plants
-with a visible problem that look healthier four weeks later. We want that share to be higher when the owner uses
-Plant Doctor than when they do what they would have done anyway (\cref{sec:evalchain}). Our proposal used 12-month
-survival as the goal. Course staff pointed out that this cannot be measured in a semester, and that ``preventable''
-was undefined. We therefore narrowed the goal to recovery of a plant that is already showing a problem.
+An owner who notices a problem can search the symptoms on Google, post photos to a forum such as r/plantclinic, ask a
+general AI chatbot or a plant care app, or guess. We hypothesize that the difficulty is not a lack of information, but
+choosing the right advice for this plant. Our evaluation supports this for search. A central action of the advice
+that worked appeared somewhere in Google's top five results in 80 of our 96 threads, but the first result with advice
+usually did not contain it (\cref{sec:results}). Some of the search results also contained advice that our grader
+flagged as potentially harmful (\cref{sec:evalchain,sec:results}). An example of harmful advice is to water a plant whose roots
+are already rotting. The general AI chatbots we tested gave long answers with many steps (\cref{sec:results}), and
+we argue below that owners have limited capacity to follow long plans. A forum post gets advice only if another user
+replies to it. The problem we address is therefore to give an owner, at the moment they notice a problem, advice that
+is correct for their plant, safe, and short enough to follow.
 
-\paragraph{The action, and who decides.} The person acting is the plant owner, and the unit of action is one plant.
-Whenever an owner uploads one or more photos and a short description, Plant Doctor returns:
-\begin{itemize}
-  \item one most likely cause, stated plainly, or a statement that the change is normal and needs no treatment;
-  \item a numbered care plan.
-\end{itemize}
-The owner decides whether to follow the plan. There is no expert in the loop at the time of use, so the system has
-to be safe on its own. Requests are on demand, typically once when a problem is noticed and again if it persists.
+\paragraph{Goal.} Our goal is for more sick plants to recover. We cannot observe recovery directly, so we use a
+proxy. The proxy is whether a plant with a visible problem looks healthier in photos taken four weeks later, as
+judged by experts (\cref{sec:evalchain}). We want this rate to be higher when owners use Plant Doctor than when they
+seek help as they do today. Our proposal had set 12-month survival as the goal. Course staff noted that this cannot be
+measured in a semester and that ``preventable'' was undefined, so we narrowed the goal to plants already showing a
+problem.
+
+\paragraph{System description.} An owner submits one or more photos of one plant and a short description. Plant
+Doctor returns one answer. The answer names the most likely cause, or says that the change is normal and needs no
+treatment, and then gives a care plan. The owner decides whether to follow the plan without expert review. This also means our system has to pass a
+threshold of safety on its own. An owner would use it when they notice a problem. Currently the system is single-turn
+only, and it does not ask follow-up questions.
 
 \paragraph{Capacity constraint.} An owner fits plant care into an ordinary day and will not follow a plan that is
 long or expensive. A plan is within capacity when it has \textbf{at most four actions}. Every distinct task counts as

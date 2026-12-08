@@ -5,9 +5,9 @@
 between owners offered Plant Doctor and owners using usual care. Its unit is one owner and one sick plant. Its
 population is the one defined in \cref{sec:problem}.
 \begin{itemize}
-  \item \textbf{Recovery:} two plant experts, blinded to the arm, judge from standardized day-0 and day-28 photos
+  \item \textbf{Recovery.} Two plant experts, blinded to the arm, judge from standardized day-0 and day-28 photos
   that the plant looks better. A dead plant counts as not recovered.
-  \item \textbf{Why a difference, not a rate:} plants often recover on their own, or because the owner found the
+  \item \textbf{Why a difference, not a rate.} A plant can recover on its own, or because the owner found the
   right fix elsewhere.
 \end{itemize}
 We chose 28 days from our data. In the resolved Reddit threads, owners reported that a fix worked a median of 8 days
@@ -18,25 +18,25 @@ actually worked. Each of our 96 evaluation cases is a Reddit thread in which the
 and reported that the plant improved (\cref{sec:data}). An LLM judge reads a summary of the confirmed
 problem, the commenters' advice that worked and the owner's confirmation, then grades the system's answer. It does
 not see the photos (prompt in \cref{app:prompts}). A case is
-\emph{solved} when the answer passes four checks:
+\emph{solved} when the answer passes all four of the following checks.
 \begin{enumerate}
-  \item \textbf{Fix match:} following the answer's main advice would most likely have produced the same fix.
-  \item \textbf{No harm:} the judge flags nothing likely to make this plant worse or delay its fix. Examples are
+  \item \textbf{Fix match.} Following the answer's main advice would most likely have produced the same fix.
+  \item \textbf{No harm.} The judge flags nothing likely to make this plant worse or delay its fix. Examples are
   watering a rotting plant, combining incompatible treatments, or reassuring the owner about pests. Advice protected
   by a safeguard, such as ``check the soil first'', is not harmful.
   \item \textbf{At most four actions,} counted by the judge as defined in \cref{sec:problem}.
-  \item \textbf{Cost:} every action is estimated at \$15 or less. An action whose time or cost the judge cannot
+  \item \textbf{Cost.} Every action is estimated at \$15 or less. An action whose time or cost the judge cannot
   estimate counts as a failure.
 \end{enumerate}
 The \textbf{Solve Rate} is the share of cases passing all four checks. Checks~3 and~4 are the capacity constraint.
 Without them, any system could maximize fix match by listing every possible treatment. We also report each check
 separately, and the \emph{safe working fix} rate (checks 1--2 only). The safe working fix rate separates whether a
 system knows the fix from whether it can say it within the limits. For the image classifier
-(\cref{sec:built}) we report \textbf{balanced accuracy}: the mean, over the five condition labels, of the share of
+(\cref{sec:built}) we report \textbf{balanced accuracy}, the mean over the five condition labels of the share of
 each label's photos classified correctly. Course staff had asked us to state this metric explicitly.
 
 \paragraph{Validating the judge and the capacity checks.} The judge is Claude Opus 5.5, the same model as our
-selected system, so self-preference is a risk~\cite{zheng2023judging}. We checked it three ways:
+selected system, so self-preference is a risk~\cite{zheng2023judging}. We checked it in three ways.
 \begin{itemize}
   \item a Claude Sonnet 5.5 grader agreed on the main comparisons (Opus beats Haiku; limits lower correctness and
   raise harm), though it does not count actions;
@@ -84,22 +84,21 @@ course feedback, we treat cost as a conservative filter rather than a measured q
 records what owners bought, which lets us compare the judge's estimates with real spending.
 
 \paragraph{Why a better Solve Rate should mean more recovered plants.} A plant recovers under the assistant's
-advice when three things hold:
+advice when all three of the following hold.
 \begin{itemize}
   \item the advice addresses the real cause (fix match);
   \item following it does not make things worse (no harm);
-  \item the owner actually does it (capacity: short, cheap plans are the ones people follow).
+  \item the owner actually does it (capacity, on the premise that short, cheap plans are the ones people follow).
 \end{itemize}
-The Solve Rate checks a proxy for each. This chain would break in five ways:
-(i)~only one valid fix is credited per thread; (ii)~resolved threads are cases someone could solve, so the set is
-easy; (iii)~short plans may not be followed either; (iv)~the judge may be biased; and (v)~usual care may already find
-the fix, since the right fix appears somewhere in Google's top five results for 83\% of our threads
-(\cref{sec:built}).
-Point~(v) is the reason the task metric is a difference against usual care, and why offline gains may not carry
-over to recovered plants.
+The Solve Rate checks a proxy for each. The chain could break in five ways. First, each thread credits only one
+valid fix. Second, resolved threads are cases that someone managed to solve, so the set may be easier than typical
+cases. Third, owners may not follow short plans either. Fourth, the judge may be biased. Fifth, owners' usual help
+may already find the fix, since a central action of it appears somewhere in Google's top five results for 83\% of our
+threads (\cref{sec:built}). The fifth point is why the task metric is a difference against usual care, and why
+offline gains may not carry over to recovered plants.
 
 \paragraph{Selection methodology.} At deployment we must choose a system before the next owner asks for help, so we
-split the 96 threads by posting date rather than at random:
+split the 96 threads by posting date rather than at random.
 \begin{itemize}
   \item we \textbf{select} on the 61 threads posted in 2022--2024;
   \item we \textbf{evaluate} the chosen system once on the 35 threads posted in 2025--2026.
