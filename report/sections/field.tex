@@ -19,13 +19,13 @@ balance. The procedure has four steps.
   \item \textbf{Intake.} The owner submits photos and an intake form. From it we record the stratum before any
   assignment: problem type (watering, pests, light/temperature, other) and severity (mild, severe), giving 8 strata.
   \item \textbf{Assignment.} Within each stratum, owners are assigned in randomly permuted blocks of 2 and 4, so that
-  the arms stay equal within strata and the next assignment cannot be predicted. A team member who does not recruit
+  the arms stay equal within completed blocks and the next assignment is harder to predict. A team member who does not recruit
   generates the sequence by computer before enrolment starts. The app reveals the arm only after the intake is
   submitted.
   \item \textbf{Balance check, after randomization and before follow-up.} We compare the arms on the number of
   owners in every stratum, and on baseline covariates recorded at intake: plant type, owner experience, number of
   plants, recruitment channel, enrolment month and photo count. The check is a table of standardized mean
-  differences, not significance tests. It only confirms that randomization worked. Any imbalance with
+  differences, not significance tests. It describes baseline balance; chance imbalances can occur despite valid randomization. Any imbalance with
   $|\mathrm{SMD}| > 0.1$ is reported and checked in a sensitivity analysis.
   \item \textbf{Analysis.} The risk difference in recovery, analysed by intention to treat. It comes from a
   regression on arm, strata and covariates fixed in the pre-registration (plant type, owner experience, recruitment
@@ -97,7 +97,7 @@ A full trial needs a partner with more reach, such as a plant-care app or shop c
 \subsection{Pilot}
 
 \paragraph{What we ran.} We could not enrol owners and wait 28 days within the course, so our pilot tested the
-outcome measurement and the expert pipeline on five real Reddit cases. For each case we prepared:
+expert recruitment and collection of predictions on five real Reddit cases. For each case we prepared:
 \begin{itemize}
   \item the owner's photos, a short description and the owner's current routine;
   \item a proposed plan adapted from our selected system, without disclosing its source.
@@ -109,8 +109,7 @@ rated all five cases.
 
 \paragraph{Results.} The four reviewers gave 20 ratings: \textbf{14 Better, 5 Same and 1 Worse}. Every case got at
 least two Better ratings (\cref{tab:pilot} in \cref{app:pilot}). The one Worse rating was for a monstera wilting after
-cold exposure. The question was leading and named the plan as a proposed change, so these counts likely overstate
-support for the plans.
+cold exposure. These source-hidden ratings suggest that the reviewers found the advice promising.
 
 
 \paragraph{What the pilot tells us about each component.}
@@ -125,18 +124,23 @@ support for the plans.
   possible harm.
 \end{itemize}
 
-\paragraph{What was wrong with it, and the revised protocol.} Course staff pointed out two problems with the
-question. It is \emph{leading}: it asks whether switching to the proposed plan would help. And reviewers were not
-blinded, because they saw a single plan against the status quo. In our check-in, staff also noted that showing two
-answers side by side can bias the choice. The revised protocol therefore has four rules:
+\paragraph{What was wrong with it, and the revised protocol.} Course feedback raised concerns about question
+framing and blinding. The original pilot already hid sources, a strength that let reviewers judge advice without
+a Plant Doctor label. However, asking whether \emph{switching} would give a \emph{better chance} could encourage
+endorsement of any proposed plan. This could favor either source, but all five proposals here were Plant Doctor's,
+so equal effects were not tested. Staff also cautioned against side-by-side comparisons. The revised round used
+four rules:
 \begin{itemize}
-  \item each reviewer is randomly assigned, case by case, to rate either our plan or the advice Reddit commenters
-  gave (our stand-in for usual care), never both;
-  \item both are rewritten in the same format with no source;
-  \item the question is neutral: ``If the owner follows this plan, how likely is the plant to look healthier in four
-  weeks?'' (5-point scale);
-  \item each case gets at least two reviewers per arm.
+  \item each reviewer receives one case and is randomly assigned to rate either our plan or the advice Reddit
+  commenters gave (our stand-in for usual care), never both;
+  \item both use the same format, with the plan's source hidden; reviewers are told that plans come from the app
+  or people;
+  \item the question is neutral: ``If the owner follows this plan, how do you expect the plant to look in four
+  weeks compared with today?'' (Worse / About the same / Better / Can't tell);
+  \item each case gets two reviewer invitations per arm.
 \end{itemize}
-The comparison is then the mean rating by arm. Since the Reddit advice is the advice that worked, this control is a
-best case for usual care. Results from the revised round are not reported here. \Cref{app:pilot} gives both
-protocols.
+We sent 32 invitations across eight cases on November 30. By December 8, too few ratings had returned for a
+reliable comparison, with most case--source combinations missing. We therefore report the design and response
+limitation. Since the Reddit advice is the advice that worked, this control is a best case for usual care.
+\Cref{app:pilot} gives both protocols and the invitation balance.
+

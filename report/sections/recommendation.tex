@@ -31,7 +31,8 @@ other is to measure capacity in the trial, as adherence and purchases, instead o
   human validation so far covers only 10 answers from one labeller ($\kappa=0.75$; harm $\kappa=0.22$, \cref{tab:judgeval}). Its cost estimates are unverified.
   \item \textbf{Small, shifting samples.} With 35 held-out threads, the newer-period Solve Rates cannot separate the
   systems. Older threads may be partly memorized by the models (\cref{sec:shift}).
-  \item \textbf{Pilot.} The pilot measured four self-selected experts' predictions with a leading question, not
+  \item \textbf{Pilots.} The initial pilot measured four self-selected experts' predictions with sources hidden
+  but a potentially leading question. The revised round received too few ratings for comparison. Neither measured
   plant outcomes.
   \item \textbf{One model family.} All answering models are Claude models. We tried other families only as a
   classification baseline (Gemini) and as a judge.
@@ -43,11 +44,12 @@ other is to measure capacity in the trial, as adherence and purchases, instead o
   judge's verdicts (\cref{tab:judgeval}). The expert protocol we prepared uses 12 experts and 48 threads, 24 of them
   rated twice. It would compare the experts' fix-match and harm calls with the judge's, and their before/after
   ratings on the 22 threads with an update photo.
-  \item \textbf{Run the revised, blinded expert round,} and a micro owner pilot: 20--30 owners randomized within
-  strata, with a 14-day follow-up. It would estimate enrolment, attrition, adherence and the control recovery rate,
-  replacing the assumed inputs of the power calculation.
+  \item \textbf{Expand the revised, blinded expert round,} and run a micro owner pilot: 20--30 owners randomized
+  within strata, with a 28-day follow-up. It would test the full workflow and provide preliminary estimates of
+  enrolment, attrition, adherence and the control recovery rate, with uncertainty from the small sample.
   \item \textbf{Reduce harm without losing the fix.} Try a second-pass safety review of each plan, and the
   first-action format above.
   \item \textbf{Monitor shift and add state.} Re-score the system monthly on newly resolved threads. Track each
   plant's weekly photos to adjust the plan, using local conditions as context.
 \end{enumerate}
+
