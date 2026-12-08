@@ -57,10 +57,20 @@ treatment, and then gives a care plan. The owner decides whether to follow the p
 threshold of safety on its own. An owner would use it when they notice a problem. Currently the system is single-turn
 only, and it does not ask follow-up questions.
 
-\paragraph{Capacity constraint.} An owner fits plant care into an ordinary day and will not follow a plan that is
-long or expensive. A plan is within capacity when it has \textbf{at most four actions}. Every distinct task counts as
-an action, including checks, ``if \dots then'' steps and alternatives, while things to stop or keep doing do not.
-Each action must also cost \textbf{at most \$15} beyond basic household supplies.
+\paragraph{Capacity constraint.} We assume that, for most owners, plant care is not a full-time job, and hence that
+they will not follow a plan that is long or expensive. We cannot observe offline which plans owners follow. Our proxy
+for feasibility is therefore the length and cost of the plan, judged by two rules.
+\begin{itemize}
+  \item \textbf{Length.} We treat a plan as feasible only if it has \textbf{at most four actions}. Every distinct
+  task counts as an action, including checks, ``if \dots then'' steps and alternatives, because each one asks the
+  owner to do something. Things to stop or keep doing do not count, because they add no new task. We chose four
+  because it rarely excludes advice that worked. In about 90 of our 96 threads, the advice that worked has four
+  or fewer steps (\cref{sec:data}).
+  \item \textbf{Cost.} We treat a plan as feasible only if every action costs \textbf{at most \$15} beyond basic
+  household supplies. This limit is an assumption, not derived from data. We intended it to allow common supplies
+  such as potting mix or insecticidal soap, and to rule out equipment such as a humidifier. The trial records what
+  owners actually buy (\cref{sec:field}), which will test this assumption.
+\end{itemize}
 
 Our proposal said ``four time-consuming actions per day'', which reviewers flagged as undefined. We first replaced it
 with ``four short actions, each under 15 minutes a day and at most \$15''. After the initial-solution feedback, we
@@ -71,5 +81,5 @@ text, and the cost cap. \Cref{sec:evalchain} explains how each is validated.
 \paragraph{Deployment setting and scope.} The deployment we target is a phone or web form that owners would use at
 the moment they notice a problem. The population is adults in the US or UK with an indoor potted plant showing a
 problem, the people who post in online plant-help communities today. Plant identification, outdoor crops and
-landscape plants are out of scope. So are emergencies such as a pet eating a toxic plant, which should be referred
-elsewhere.
+landscape plants are out of scope. Emergencies are also out of scope. For example, if a pet has eaten a toxic
+plant, the owner needs a veterinarian, not plant care advice.
