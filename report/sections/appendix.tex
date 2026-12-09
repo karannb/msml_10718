@@ -16,11 +16,15 @@ recovery of a plant already showing a problem, measured as a difference against 
 today's rate (\S\ref{sec:problem}, \S\ref{sec:field}). \\
 Proposal, capacity & Define ``time-consuming''; consider cost and frequency. & At most 4 actions, each at most
 \$15; every check, conditional step and alternative counts; time cap dropped (\S\ref{sec:problem}). \\
+Proposal, evaluation and baseline & Compare plant health with a baseline; what does ML add over Google? & Recovery is compared with usual care; offline results compare complete plans with Google advice (\S\ref{sec:evalchain}, \S\ref{sec:results}, \S\ref{sec:field}). \\
 Baselines / midpoint, split & Eight Reddit cases is a start; can you use more? & 96 resolved threads selected from
 20,957 checked, with a temporal selection/evaluation split (\S\ref{sec:data}, \S\ref{sec:evalchain}). \\
 Midpoint, judge & Did you do human validation of the LLM judge? & Checked against a Sonnet grader and a judge from
 another model family (15/16 agreement on advice and harm). A first human check (10 answers, one labeller) gives $\kappa=0.75$ over all checks; fix match agrees perfectly, harm is weakest
 (\S\ref{sec:evalchain}, \S\ref{sec:rec}). \\
+Midpoint, Google & Record original-post appearances; try different query wording. & The 18 exact-post appearances were logged and excluded. Both title paraphrases and symptoms/context queries were used (\S\ref{sec:baselines}, \cref{app:results}). \\
+Midpoint, zero-shot setup & Was memory off? What account tier or model routing was used? & Independent API calls to a specified Sonnet model, with fresh context, no system prompt, memory or persistent chat session, and no consumer-account-tier-based model selection (\S\ref{sec:baselines}). \\
+Midpoint, classifier & Train a simple classifier on the full dataset, not a 100-image sample. & The DINOv2 head uses 12,129 cleaned training images and a separate 200-image test set (\S\ref{sec:data}, \S\ref{sec:built}, \cref{app:results}). \\
 Initial ML solution, Part 2 & Clarify the classification metric. Should time and cost be model metrics, and how are
 the LLM's estimates validated? & Balanced accuracy defined. Numerical time cutoff removed from the final model metric. Cost kept as a
 conservative filter; real purchases would be recorded in the trial check-in (\S\ref{sec:evalchain}). \\
@@ -93,7 +97,9 @@ USD per 1,000 answers & -- & -- & 17.99 & 18.83 & 1.16 & 1.28 & 1.17 & 47.95 & 4
 \end{table}
 
 \paragraph{Google baseline on all 96 threads.} The verification of matching actions in search results was
-AI-assisted. Unresolved searches count as misses, so the match rates are lower bounds.
+AI-assisted. Across 192 searches, 18 exact source-post appearances were logged and excluded; none appears among
+the 960 retained source positions. Appearance frequency is not a scoring input. Unresolved searches count as misses,
+so the match rates are lower bounds.
 
 \begin{table}[h]
 \centering\small

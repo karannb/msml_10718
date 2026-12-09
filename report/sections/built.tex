@@ -37,12 +37,14 @@ Its regularization $C=0.01$ was chosen from $[0.001, 1]$ by validation balanced 
 the LLM (\cref{sec:explore}) and in \cref{sec:shift}.
 
 \paragraph{Baselines.}
+\label{sec:baselines}
 \begin{itemize}
   \item \textbf{Google search (non-ML).} Two queries per thread: a title paraphrase, and a description of the
   symptoms and care context. We took the top five organic results, without the AI Overview and excluding the
-  source thread. The first usable source's advice was graded by the same judge as every other system.
-  \item \textbf{Zero-shot Claude Sonnet 5.5,} with no system prompt: the general assistant an owner could already
-  ask.
+  exact source thread (18 matches excluded). The first usable source's advice was graded by the same judge as every other system.
+  \item \textbf{Zero-shot Claude Sonnet 5.5:} the general assistant an owner could already ask. Each case used a
+  fresh API call to Sonnet, with no system prompt, memory or persistent chat session; consumer account tiers did not
+  select the model.
   \item \textbf{Zero-shot Gemini 3.1 Flash-Lite} for classification: 61\% accuracy on the Indoor dataset's 16
   classes.
 \end{itemize}

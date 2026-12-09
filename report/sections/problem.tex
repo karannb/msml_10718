@@ -3,20 +3,22 @@
 \Cref{app:feedback} gives each item in full.}
 \label{tab:revisions}
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{l X >{\raggedright\arraybackslash}p{4.4cm}}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabularx}{\textwidth}{l X >{\raggedright\arraybackslash}p{3.4cm}}
 \toprule
 Submission & Flagged item & Addressed in \\
 \midrule
-Proposal & Define ``preventable''; where does ground truth on today's rate come from? & \S\ref{sec:problem}, \S\ref{sec:field} \\
-Proposal & Define ``time-consuming''; consider cost and frequency constraints & \S\ref{sec:problem} \\
-Baselines / midpoint & Eight Reddit cases is a start. Can you use more? & \S\ref{sec:data} (96 threads) \\
-Baselines / midpoint & Did you validate the LLM judge against humans? & \S\ref{sec:evalchain} (model checks and a human check, \cref{tab:judgeval}), \S\ref{sec:rec} \\
-Initial ML solution & State the classification metric & \S\ref{sec:evalchain} \\
-Initial ML solution & Should time and cost be model metrics? How are the LLM's estimates validated? & \S\ref{sec:problem}, \S\ref{sec:evalchain}, \S\ref{sec:field} \\
-Initial ML solution & Would a judge, or models, from another family differ? & \S\ref{sec:evalchain} (judge), \S\ref{sec:rec} (answering models) \\
-Evaluation, Part 2 & How would you check balance? Are you actually randomizing owners? & \S\ref{sec:field} \\
-Evaluation, Part 3 & The pilot question was leading, and reviewers were not blinded & \S\ref{sec:field}, \cref{app:pilot} \\
-Check-ins & Why the metric generalizes; showing two answers at once biases raters & \S\ref{sec:evalchain}, \cref{app:chain}, \S\ref{sec:field} \\
+Proposal & Define ``preventable'' and today's rate; compare with usual care and Google & \S\ref{sec:problem}, \S\ref{sec:evalchain}, \S\ref{sec:results}, \S\ref{sec:field} \\
+Proposal & Define ``time-consuming''; consider cost and frequency & \S\ref{sec:problem} \\
+Baselines / midpoint & Expand Reddit cases; train the classifier on the full data & \S\ref{sec:data}, \S\ref{sec:built}, \cref{app:results} \\
+Baselines / midpoint & Did you validate the LLM judge against humans? & \S\ref{sec:evalchain}, \cref{tab:judgeval}, \S\ref{sec:rec} \\
+Baselines / midpoint & Record source-post appearances; vary Google queries & \S\ref{sec:baselines}, \cref{app:results} \\
+Baselines / midpoint & Clarify zero-shot memory and account/routing setup & \S\ref{sec:baselines} \\
+Initial ML solution & Define classification metric; justify and validate time/cost metrics & \S\ref{sec:problem}, \S\ref{sec:evalchain}, \S\ref{sec:field} \\
+Initial ML solution & Try judges and answering models from another family & \S\ref{sec:evalchain} (judge), \S\ref{sec:rec} (models) \\
+Evaluation, Part 2 & Specify random assignment and how to check balance & \S\ref{sec:field} \\
+Evaluation, Part 3 & Leading pilot question; reviewers not blinded & \S\ref{sec:field}, \cref{app:pilot} \\
+Check-ins & Explain model-to-task link; avoid side-by-side ratings & \S\ref{sec:evalchain}, \cref{app:chain}, \S\ref{sec:field} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
