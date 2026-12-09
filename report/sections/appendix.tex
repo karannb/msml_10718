@@ -22,7 +22,7 @@ Midpoint, judge & Did you do human validation of the LLM judge? & Checked agains
 another model family (15/16 agreement on advice and harm). A first human check (10 answers, one labeller) gives $\kappa=0.75$ over all checks; fix match agrees perfectly, harm is weakest
 (\S\ref{sec:evalchain}, \S\ref{sec:rec}). \\
 Initial ML solution, Part 2 & Clarify the classification metric. Should time and cost be model metrics, and how are
-the LLM's estimates validated? & Balanced accuracy defined. Time removed from the model metric. Cost kept as a
+the LLM's estimates validated? & Balanced accuracy defined. Numerical time cutoff removed from the final model metric. Cost kept as a
 conservative filter; real purchases would be recorded in the trial check-in (\S\ref{sec:evalchain}). \\
 Initial ML solution, Parts 3--4 & Would a judge from a different model family agree? Try other families. & A
 non-Anthropic judge agreed on 15/16 answers, on advice and harm (\S\ref{sec:evalchain}). Gemini was tested for classification. All
@@ -240,9 +240,11 @@ The recovery-lift assumption would still require validation in the full trial.
 user turn holds the post's photos, its title and text, and the question ``What is wrong with my plant?''.
 \lstinputlisting{prompts/system_prompt.txt}
 
-\paragraph{Judge prompt.} Used with Claude Opus 5.5 and a structured JSON output. Each listed action carries
-\texttt{minutes}, \texttt{per\_day}, \texttt{cost\_usd} and \texttt{unclear}; Solve Rate is computed from these
-fields in code (\cref{app:results}).
+\paragraph{Judge prompt.} Used with Claude Opus 5.5 and a structured JSON output. The original grader records
+\texttt{minutes}, \texttt{per\_day}, \texttt{cost\_usd} and \texttt{unclear}. We retain the original prompt for
+reproducibility. Following course feedback, the final evaluation drops the numerical time cutoff; earlier
+experiments using that cutoff are labelled separately (\cref{app:results}). The legacy \texttt{unclear} flag,
+which can reflect uncertainty about time or cost, is retained as a conservative filter.
 \lstinputlisting{prompts/grader.txt}
 
 \section{Data description}

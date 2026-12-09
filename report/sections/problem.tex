@@ -74,8 +74,9 @@ for feasibility is therefore the length and cost of the plan, judged by two rule
 \end{itemize}
 
 Our proposal said ``four time-consuming actions per day'', which reviewers flagged as undefined. We first replaced it
-with ``four short actions, each under 15 minutes a day and at most \$15''. After the initial-solution feedback, we
-dropped the 15-minute cap. An LLM's time estimates cannot be checked offline, and the cap failed reasonable plans,
+with ``four short actions, each under 15 minutes a day and at most \$15''. Following feedback on the initial ML
+solution, we removed the 15-minute cap from the final evaluation. The final capacity constraints are at most four
+actions, each costing at most \$15. An LLM's time estimates cannot be checked offline, and the cap failed reasonable plans,
 for example one that counted waiting for a pot to drain. We kept the action count, which can be audited from the
 text, and the cost cap. \Cref{sec:evalchain} explains how each is validated.
 

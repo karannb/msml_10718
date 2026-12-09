@@ -46,7 +46,8 @@ A case is \emph{solved} when the answer passes all four of the following checks.
   \item \textbf{At most four actions.} The judge counts the answer's actions using the rules in
   \cref{sec:problem}, and lists each action it counts.
   \item \textbf{Cost.} The judge estimates the cost of every action, and each must be \$15 or less. An action whose
-  time or cost the judge cannot estimate counts as a failure, so that unclear plans do not pass.
+  estimate is marked unclear by the grader counts as a failure (\cref{app:prompts}). The final evaluation applies no
+  numerical cutoff to action duration.
 \end{enumerate}
 The \textbf{Solve Rate} is the share of cases that pass all four checks. Checks~3 and~4 are the capacity constraint
 of \cref{sec:problem}. Without them, a system could pass the fix-match check more often simply by listing many

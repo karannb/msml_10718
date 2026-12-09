@@ -2,12 +2,13 @@
 \label{sec:rec}
 
 \paragraph{Recommendation.} We recommend \textbf{against releasing Plant Doctor as unsupervised advice} to plant
-owners now. We recommend running it \textbf{only inside the trial of \cref{sec:field}}, with safeguards. The
+owners now. We recommend a \textbf{small supervised 28-day owner pilot} before the full trial of \cref{sec:field},
+with safeguards. The
 decision belongs to whoever would host the assistant: our team, or a partner plant-care app or shop. The evidence
 cuts both ways.
 \begin{itemize}
-  \item \textbf{For.} The LLM knows the fix much more often than search does. On held-out posts it gives a safe
-  working fix to 31\% of owners against 11\% for the first usable Google result.
+  \item \textbf{For.} The LLM matches the reference fix more often than search does. It produces a judge-rated safe
+  working fix in 31\% of newer cases, against 11\% for the first usable Google result.
   \item \textbf{Against: capacity.} It rarely does so within the capacity owners have. On held-out posts it met all
   four checks in 1 of 35 cases, no better than Google or Haiku.
   \item \textbf{Against: harm.} A quarter of its newer-thread answers were flagged as potentially harmful. Adding the
@@ -18,9 +19,9 @@ cuts both ways.
 If the trial goes ahead, the treatment arm would need the safeguards of \cref{sec:field}, plus expert review of
 the first 50 plans before they are sent.
 
-\paragraph{Our capacity rule needs rethinking.} The hard four-action cap forces the model to drop needed steps, and
-our offline data shows a real trade-off between plan length and correctness. Two alternatives fit what owners can
-actually do better. One is to allow a longer plan whose \emph{first} action is the fix, and score that action. The
+\paragraph{Our capacity rule needs rethinking.} Our experiments suggest a trade-off between meeting the four-action
+cap and preserving correct advice. We would test two alternatives. One is to allow a longer plan whose
+\emph{first} action is the fix, and score that action. The
 other is to measure capacity in the trial, as adherence and purchases, instead of having the judge estimate it.
 
 \paragraph{Limitations.}
