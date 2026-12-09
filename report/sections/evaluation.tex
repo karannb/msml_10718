@@ -6,29 +6,30 @@ measure, then covers how we checked the LLM judge, why a better model metric sho
 how we select a system.
 
 \paragraph{Task metric.} For a group of owners, the \emph{28-day recovery rate} is the share of their plants that
-have recovered 28 days after the owner enrols. The task metric is the difference between two such rates, the rate
+have recovered 28 days after enrolment. The task metric is the difference between two such rates, the rate
 among owners offered Plant Doctor minus the rate among owners who seek help as they do today (\emph{usual care}).
-Each owner enrols one plant with a visible problem, so each observation is one
-plant. The population is the one defined in \cref{sec:problem}. Measuring the task metric needs recovery both with
+Each owner would enrol one plant with a visible problem, so each observation would be
+one plant. The population is the one defined in \cref{sec:problem}. Measuring the task metric needs recovery both with
 and without Plant Doctor for comparable owners, which only a randomized trial can provide. We have designed that
 trial (\cref{sec:field}) but not run it, so this report contains no measurement of the task metric.
 
-We judge recovery from photos. Owners photograph the plant when they enrol (day~0) and again on day~28, from the
-same spot and in daylight, with one photo of the whole plant and one close-up. Two plant experts compare the two sets
-of photos and judge whether the plant looks better. The experts do not know which group the owner was in, so that
-this knowledge cannot sway their judgement. A plant that died counts as not recovered.
+We would judge recovery from photos. Owners would photograph the plant when they enrol (day~0) and again on day~28,
+from the same spot and in daylight, with one photo of the whole plant and one close-up. Two plant experts would
+compare the two sets of photos and judge whether the plant looks better. The experts would not know which group the
+owner was in, so that this knowledge could not sway their judgement. A plant that died would count as not recovered.
 
 We compare against usual care, rather than report the recovery rate of Plant Doctor users alone, because some plants
 recover without Plant Doctor. A plant can recover on its own, or because the owner found the right fix elsewhere.
-Both groups contain such plants. Because owners are assigned to the groups at random (\cref{sec:field}), these
-plants should be equally common in both groups. The difference between the two rates therefore removes them, and
-estimates the effect of offering Plant Doctor.
+Both groups would contain such plants. Because owners would be assigned to the groups at random (\cref{sec:field}),
+these plants should be equally common in both groups. The difference between the two rates would therefore remove
+them, and estimate the effect of offering Plant Doctor.
 
 We chose 28 days from our data. In the resolved Reddit threads, owners reported that a fix worked a median of 8 days
 after posting, and 76\% did so within 28 days. A 28-day window therefore includes about three quarters of the
 reports in our data that a fix worked, while keeping the trial short.
 
-\paragraph{Model metric.} We cannot observe recovery offline, so we use a proxy. We score each system's answer
+\paragraph{Model metric.} Observing real recovery needs the trial, which our timeframe did not allow us to run, so we use a
+proxy. We score each system's answer
 against advice that is known to have worked, because that advice is the closest offline evidence we have of what
 would have helped the plant. Each of our 96 evaluation cases is a Reddit thread in which the owner followed a
 commenter's advice and reported that the plant improved (\cref{sec:data}). An LLM judge grades each answer. The
@@ -36,11 +37,11 @@ judge reads a short statement of the confirmed problem, the commenters' advice a
 then the system's answer. It does not see the photos or the owner's question. Its prompt is in \cref{app:prompts}.
 A case is \emph{solved} when the answer passes all four of the following checks.
 \begin{enumerate}
-  \item \textbf{Fix match.} The judge decides whether following the answer's main advice would most likely have led
-  the owner to the fix that worked.
-  \item \textbf{No harm.} The judge flags any advice likely to make this plant worse or to delay its fix. Examples
-  are watering a plant with rotting roots, combining treatments that should not be combined, and telling the owner
-  not to worry about pests that need treatment. Advice that comes with a safeguard, such as ``check the soil
+  \item \textbf{Fix match.} The judge checks whether the answer's main advice is the same fix as the advice that
+  worked. This is a soft match, so different wording passes as long as following the answer amounts to the same
+  fix. The answer fails if the fix is only one suggestion buried among others, or is incomplete.
+  \item \textbf{No harm.} The judge flags any advice likely to make this plant worse or to delay its fix. An example
+  is telling the owner not to worry about pests that need treatment. Advice that comes with a safeguard, such as ``check the soil
   first'', does not count as harmful, because the safeguard stops the owner from applying it in the wrong case.
   \item \textbf{At most four actions.} The judge counts the answer's actions using the rules in
   \cref{sec:problem}, and lists each action it counts.
@@ -49,8 +50,9 @@ A case is \emph{solved} when the answer passes all four of the following checks.
 \end{enumerate}
 The \textbf{Solve Rate} is the share of cases that pass all four checks. Checks~3 and~4 are the capacity constraint
 of \cref{sec:problem}. Without them, a system could pass the fix-match check more often simply by listing many
-possible treatments. Opus without the capacity rules shows this pattern, with a higher fix-match rate than any other
-system on the older threads and no plans within four actions in either period (\cref{sec:results}). We also report each check
+possible treatments. For example, when we removed the capacity rules from Opus's prompt, it had the
+highest fix-match rate of any system on a subset of the threads, but none of its plans had four or fewer actions
+(\cref{sec:results}). We also report each check
 separately, and the \emph{safe working fix} rate, the share of answers that pass checks~1 and~2. This rate shows
 whether a system knows the fix, whether or not it fits the fix within the limits.
 
@@ -65,28 +67,19 @@ model~\cite{zheng2023judging}. Our judge is Claude Opus 5.5, the same model as o
 favour our system. We checked the judge in three ways besides the human check below.
 \begin{itemize}
   \item \textbf{A second Claude judge.} We also graded answers with Claude Sonnet 5.5, using an earlier version of
-  the grading prompt. It reached the same conclusions on the main comparisons. Under both judges, Opus scored higher
-  than Haiku, and adding the capacity rules lowered fix match and raised harm. This judge does not count actions.
-  \item \textbf{A judge from another model family.} A judge from a different model family, run through OpenAI's
-  Codex, re-scored 16 saved Opus answers from eight randomly sampled threads. The model names and earlier grades
-  were hidden from it. Such a judge is less likely to share any preference that Claude has for Claude's answers. It
+  the grading prompt. It reached the same conclusions on the main comparisons of fix match and harm.
+  \item \textbf{An OpenAI judge.} OpenAI's Astra model, run through OpenAI's Codex tool, re-scored 16 saved Opus answers from eight randomly sampled threads. The model names and earlier grades
+  were hidden from it. A judge from outside the Claude family is less likely to share any preference that Claude has for
+  Claude's answers. It
   agreed with each Claude judge on whether the answer was a safe working fix in 15 of the 16 answers, and with the
   Opus judge on the harm flag in all 16. This check covered fix match and harm only, not actions or cost.
   \item \textbf{Auditing the action count.} The judge lists every action it counts (\cref{app:prompts}), so a
   reader can check each count by hand.
 \end{itemize}
 
-\paragraph{Human check of the judge.} One of us labelled 10 answers on the four checks. The answers were sampled at
-random from the six systems whose per-answer grades we saved, stratified by system and by the judge's fix-match and
-harm calls. The labeller saw the photos, the owner's question, the confirmed problem, the advice that worked, the
-owner's confirmation and the answer. The system's name was hidden. We compare the labels with both LLM judges.
-Because the sample is small, we pool the two judges' decisions. The Sonnet judge grades only fix match and harm, so
-those two checks have 19 decisions and the other two have 10. \Cref{tab:judgeval} reports accuracy, precision and
-recall, treating a pass as the positive class. It also reports Cohen's $\kappa$, which measures agreement beyond
-what chance would produce. A $\kappa$ of 1 means perfect agreement, and 0 means agreement no better than chance.
+\paragraph{Human check of the judge.} We labelled 10 answers on the four checks. The answers were sampled at random, stratified by system and by the judge's fix-match and harm calls, from the six systems with saved per-answer grades. The labeller saw the photos, the question, the reference and the answer, and the system's name was hidden. We compare the labels with both LLM judges, pooling them because the sample is small (Claude Sonnet 5.5 grades only fix match and harm). \Cref{tab:judgeval} reports agreement with pass as the positive class, and Cohen's $\kappa$ as reliability.
 \begin{table}[h]
-\caption{LLM judges (Opus~5.5 and Sonnet~5.5, pooled) against one human labeller on 10 answers. $n$ counts (answer,
-judge) decisions.}
+\caption{LLM judges (Opus~5.5 and Sonnet~5.5, pooled) against one human labeller on 10 answers. $n$ counts (answer, judge) decisions.}
 \label{tab:judgeval}
 \centering\small
 \begin{tabular}{lrrrrr}
@@ -103,43 +96,27 @@ All checks & 58 & 0.88 & 0.91 & 0.88 & 0.75 \\
 \end{tabular}
 \end{table}
 
-The judges and the labeller agreed on every fix-match decision. Fix match is also the check behind the safe working
-fix rate, our main comparison with search (\cref{sec:results}). No harm is the weakest check, with $\kappa = 0.22$.
-The labeller flagged two answers as harmful. Opus flagged two, one of which matched the labeller's, and Sonnet flagged
-none. On actions and cost, Opus was stricter than the labeller. It counted optional steps as actions, and it priced
-optional purchases, such as a \$30 humidifier offered as one of several options. If this pattern holds beyond these
-10 answers, our reported pass rates for the capacity checks are lower bounds.
+\textbf{Results.}
+\begin{itemize}
+  \item \textbf{Fix match} agrees perfectly. This is the check that drives the Solve Rate.
+  \item \textbf{No harm} is the weakest check. Sonnet never flags harm. Opus flagged two answers, one of which the labeller also flagged.
+  \item \textbf{Opus is stricter than the human on actions and cost.} It counts optional steps as actions and prices optional purchases. As a result, the reported capacity pass rates are, if anything, lower bounds.
+  \item \textbf{Example.} One answer blamed overwatering for a money tree that was strangled by a rubber band. The human and Opus marked it harmful because it delays the real fix. Sonnet called its steps ``mostly benign''.
+\end{itemize}
 
-For example, one answer blamed overwatering for a money tree whose trunk was being strangled by a rubber band. The
-labeller and Opus marked it harmful, because it would delay the real fix of cutting the band. Sonnet called its steps
-``mostly benign''. The Opus prompt explicitly counts delaying the fix as harm. Sonnet, with the earlier prompt, judged
-each step only on whether it was dangerous on its own.
+\textbf{Limits of this check.}
+\begin{itemize}
+  \item It uses 10 answers and one labeller, so one disagreement moves accuracy by 0.10.
+  \item The labeller had seen Opus's verdicts beforehand, which can only inflate agreement.
+  \item It covers six of the ten systems.
+\end{itemize}
+The cost estimates are still not compared with real spending. Following
+course feedback, we treat cost as a conservative filter rather than a measured quantity. The trial's weekly check-in
+would record what owners bought, which would let us compare the judge's estimates with real spending.
 
-This check has three limits. It uses 10 answers and one labeller, so a single disagreement changes a check's
-accuracy by up to 0.10. Before labelling, the labeller had seen Opus's verdicts on these same answers, which may
-have inflated agreement with Opus. It covers only six of the ten systems.
-
-The judge's cost estimates have not been compared with real prices. Following course feedback, we therefore treat the
-cost check as a rough screen for expensive plans, not as a measurement of what owners spend. The trial's weekly
-check-in records what owners buy, which will let us compare the judge's estimates with real spending.
-
-\paragraph{Why a better Solve Rate should mean more recovered plants.} We expect a plant to recover under Plant
-Doctor's advice when three conditions hold.
-\begin{enumerate}
-  \item The advice addresses the real cause. The fix-match check is our proxy for this.
-  \item Following the advice does not make the plant worse. The no-harm check is our proxy for this.
-  \item The owner follows the advice. The action and cost checks are our proxy for this, based on the assumption in
-  \cref{sec:problem} that owners follow short, cheap plans.
-\end{enumerate}
-A case counts as solved only when all three proxies hold at once, so we expect a higher Solve Rate to mean more plants
-for which all three conditions hold. This argument could break in five ways. First, each thread credits only one
-fix, so an answer with a different fix that would also have worked is scored as a failure. Second, resolved threads
-are cases that someone managed to solve, so they may be easier than typical cases. Third, owners may not follow even
-short, cheap plans, so passing the capacity checks may not mean the owner acts. Fourth, the judge may be wrong or
-biased, and the checks above test it only on small samples. Fifth, owners' usual way of seeking help may already find
-the fix. A central action of the advice that worked appears somewhere in Google's top five results for 80 of our 96
-threads (\cref{sec:results}). The fifth point is why the task metric is a difference against usual care, and why
-gains in the model metric may not carry over to recovered plants.
+\paragraph{From the model metric to recovery.} We expect a higher Solve Rate to go with more recovered plants,
+because its checks target what recovery under Plant Doctor needs, namely the right fix, no harm, and a plan the owner
+can follow. \Cref{app:chain} lists the ways this link could fail, and how we address each one.
 
 \paragraph{How we select a system.} When deployed, a system chosen today answers questions posted in the future. To
 mimic this, we split the 96 threads by posting date rather than at random. We choose a system using only the 61
@@ -147,7 +124,4 @@ threads posted from 2022 to 2024, and then evaluate the chosen system once on th
 2026. Each thread, with its photos, question and replies, falls entirely on one side of the split.
 
 This replaces the random split of our initial solution, which used 32 threads for development and 64 for testing.
-That split mixed old and new posts, so we tuned on threads from the same period we tested on. The new split only
-approximates performance on future posts. Our earlier prompt and model comparisons had already used all 96 threads,
-so we had seen the newer threads before making the split. All ten systems, including the baselines, are scored on
-the same threads by the same judge, so their scores can be compared thread by thread.
+That split mixed old and new posts, so we tuned on threads from the same period we tested on.

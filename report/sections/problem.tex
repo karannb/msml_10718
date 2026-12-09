@@ -16,7 +16,7 @@ Initial ML solution & Should time and cost be model metrics? How are the LLM's e
 Initial ML solution & Would a judge, or models, from another family differ? & \S\ref{sec:evalchain} (judge), \S\ref{sec:rec} (answering models) \\
 Evaluation, Part 2 & How would you check balance? Are you actually randomizing owners? & \S\ref{sec:field} \\
 Evaluation, Part 3 & The pilot question was leading, and reviewers were not blinded & \S\ref{sec:field}, \cref{app:pilot} \\
-Check-ins & Why the metric generalizes; showing two answers at once biases raters & \S\ref{sec:evalchain}, \S\ref{sec:field} \\
+Check-ins & Why the metric generalizes; showing two answers at once biases raters & \S\ref{sec:evalchain}, \cref{app:chain}, \S\ref{sec:field} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -31,7 +31,7 @@ say they have killed a plant~\cite{horticulture2023}. A University of Maryland E
 the number one killer of houseplants. It lists other common causes, including poor drainage, low humidity, low light,
 drafts, overfertilizing, ignored pests and a pot-bound plant~\cite{cormany2021}. Indoors, the owner controls all of
 these conditions~\cite{steil2024}, so an owner who identifies the cause can correct it. Watering was also the most
-frequent confirmed problem in our own dataset (\cref{sec:data}).
+frequent confirmed problem in our own dataset (\cref{app:data}).
 
 An owner who notices a problem can search the symptoms on Google, post photos to a forum such as r/plantclinic, ask a
 general AI chatbot or a plant care app, or guess. We hypothesize that the difficulty is not a lack of information, but
@@ -63,13 +63,14 @@ for feasibility is therefore the length and cost of the plan, judged by two rule
 \begin{itemize}
   \item \textbf{Length.} We treat a plan as feasible only if it has \textbf{at most four actions}. Every distinct
   task counts as an action, including checks, ``if \dots then'' steps and alternatives, because each one asks the
-  owner to do something. Things to stop or keep doing do not count, because they add no new task. We chose four
+  owner to do something. Instructions to avoid something, or to keep doing something the owner already does, do not count, because they add
+  no new task. Examples are ``avoid direct sun'' and ``keep it in the same window''. We chose four
   because it rarely excludes advice that worked. In about 90 of our 96 threads, the advice that worked has four
   or fewer steps (\cref{sec:data}).
   \item \textbf{Cost.} We treat a plan as feasible only if every action costs \textbf{at most \$15} beyond basic
   household supplies. This limit is an assumption, not derived from data. We intended it to allow common supplies
-  such as potting mix or insecticidal soap, and to rule out equipment such as a humidifier. The trial records what
-  owners actually buy (\cref{sec:field}), which will test this assumption.
+  such as potting mix or insecticidal soap, and to rule out equipment such as a humidifier. The trial would record what
+  owners actually buy (\cref{sec:field}), which would test this assumption.
 \end{itemize}
 
 Our proposal said ``four time-consuming actions per day'', which reviewers flagged as undefined. We first replaced it

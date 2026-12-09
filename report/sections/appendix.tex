@@ -12,7 +12,7 @@
 Assignment and item & Feedback & What changed (section) \\
 \midrule
 Proposal, goal & Define ``preventable''; where would ground truth on today's rate come from? & The goal is now
-recovery of a plant already showing a problem, measured as a difference against usual care. The control arm measures
+recovery of a plant already showing a problem, measured as a difference against usual care. The control arm would measure
 today's rate (\S\ref{sec:problem}, \S\ref{sec:field}). \\
 Proposal, capacity & Define ``time-consuming''; consider cost and frequency. & At most 4 actions, each at most
 \$15; every check, conditional step and alternative counts; time cap dropped (\S\ref{sec:problem}). \\
@@ -23,7 +23,7 @@ another model family (15/16 agreement on advice and harm). A first human check (
 (\S\ref{sec:evalchain}, \S\ref{sec:rec}). \\
 Initial ML solution, Part 2 & Clarify the classification metric. Should time and cost be model metrics, and how are
 the LLM's estimates validated? & Balanced accuracy defined. Time removed from the model metric. Cost kept as a
-conservative filter; real purchases are recorded in the trial check-in (\S\ref{sec:evalchain}). \\
+conservative filter; real purchases would be recorded in the trial check-in (\S\ref{sec:evalchain}). \\
 Initial ML solution, Parts 3--4 & Would a judge from a different model family agree? Try other families. & A
 non-Anthropic judge agreed on 15/16 answers, on advice and harm (\S\ref{sec:evalchain}). Gemini was tested for classification. All
 answering LLMs are Claude models; other families were not tried as the answerer (\S\ref{sec:rec}, Limitations). \\
@@ -33,7 +33,7 @@ Evaluation, Part 3 & The pilot question was leading, and reviewers were not blin
 hidden; the revised campaign used one plan per reviewer and a neutral question. Too few ratings returned for
 comparison (\S\ref{sec:field}, \cref{app:pilot}). \\
 Check-ins (Oct 27, Nov 23) & Explain why the metric generalizes to the task; balance before or after assignment;
-showing both answers at once biases raters. & The evaluation chain with its failure modes (\S\ref{sec:evalchain});
+showing both answers at once biases raters. & The link from Solve Rate to recovery (\S\ref{sec:evalchain}) and its failure modes (\cref{app:chain});
 balance after assignment and single-answer rating (\S\ref{sec:field}). \\
 \bottomrule
 \end{tabularx}
@@ -224,7 +224,7 @@ Effect (points) & Recovery & Analysable per arm & Enrolled per arm & Total enrol
 \end{table}
 
 With 100 enrolled and 80 analysable owners per arm, which is 8 weeks at 25 a week, the minimum detectable effect at
-80\% power is 21.4 points (50\% $\to$ 71\%). The expected effect is the product of three numbers:
+80\% power would be 21.4 points (50\% $\to$ 71\%). The expected effect is the product of three numbers:
 \begin{itemize}
   \item the safe-working-fix gain on the newer threads, 0.20 (\cref{app:results});
   \item an assumed adherence of 0.7;
@@ -283,10 +283,29 @@ Labelled \emph{resolved} & 36 & 25 & 35 & 96 \\
   \item \textbf{After photos:} 22 outcomes include one, 12 older and 10 newer.
   \item \textbf{Text:} 58 questions include details OP gave in later comments, 7 are only a title and photos, and 35
   answers combine several comments.
+  \item \textbf{Confirmed problems:} watering in 40 threads, light in 21, the pot or repotting in 17 and pests in 14.
+  A thread can involve more than one.
   \item \textbf{Healthy plants:} 5 threads, where the confirmed problem is that the plant is healthy or normal.
-  \item \textbf{One-turn checks:} the code checks removed 12 passages (\cref{sec:data}). The one-turn step cost
-  \$0.54.
 \end{itemize}
+
+\paragraph{One-turn conversion.} Only 43 of the 96 threads are a direct ``advice $\to$ it worked'' exchange. We
+therefore cut each thread, verbatim, into three parts. The \emph{question} is the title, the photos and OP's text
+from before the fix. The \emph{answer} is the advice other users gave before OP's confirmation. The \emph{outcome} is
+the confirmation itself. Claude does not write any of this
+text. For each of the three parts, it returns a list of passages, each copied from the post or from one comment and
+tagged with where it came from. Code then checks every passage against the original thread, and keeps it only if all
+three of the following hold.
+\begin{itemize}
+  \item \textbf{The text is verbatim.} The passage appears word for word in the post or comment it is tagged with,
+  ignoring line breaks and spacing. This stops Claude from paraphrasing or inventing text.
+  \item \textbf{The author fits the part.} Question and outcome passages must be written by OP. Answer passages must
+  be written by another user, not by a moderator bot or a deleted account.
+  \item \textbf{The timing fits the part.} Question and answer passages must come from before OP's confirming
+  comment. Outcome passages must come from that comment or later. This stops anything OP wrote after the fix from
+  appearing in the question.
+\end{itemize}
+Any passage that fails a check is dropped, and the kept passages are joined in thread order. These checks removed 12
+passages, one of which would have leaked the outcome into the question.
 
 \paragraph{Released file.} \texttt{data/reddit/resolved/threads.csv} has these columns:
 \begin{itemize}
@@ -427,6 +446,45 @@ also provide a larger human validation of the judge than the 10-answer check in 
   assumptions.
 \end{itemize}
 The judge's human validation is small (10 answers, one labeller, \cref{tab:judgeval}); extending it is our first next step.
+
+\section{From the Solve Rate to recovered plants}
+\label{app:chain}
+
+We expect a plant to recover under Plant Doctor's advice when three conditions hold. The advice must address the
+real cause, following it must not make the plant worse, and the owner must follow it. The fix-match, no-harm and
+capacity checks of \cref{sec:evalchain} are our proxies for these three conditions, so we expect a higher Solve Rate
+to go with more recovered plants. \Cref{tab:chain} lists the ways this link could fail, and how we address each one.
+
+\begin{table}[h]
+\caption{Ways the link from Solve Rate to recovered plants could fail, and how we address each one.}
+\label{tab:chain}
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+How the link could fail & How we address it \\
+\midrule
+Each thread credits only one fix, so an answer with a different fix that would also have worked is scored as a
+failure. & The judge uses a soft match, so a different wording of the same fix passes. Every system is scored against
+the same reference, so this affects all systems, and Solve Rates may understate how often answers would help. \\
+\addlinespace
+Resolved threads are cases that someone managed to solve, so they may be easier than typical cases. & All systems are
+scored on the same threads, so the comparison between them is like for like. The trial would enrol owners regardless of
+how hard their problem is (\cref{sec:field}). \\
+\addlinespace
+Owners may not follow even short, cheap plans, so passing the capacity checks may not mean the owner acts. & The
+capacity checks rest on an assumption (\cref{sec:problem}). The trial's weekly check-in would record what owners
+actually did (\cref{sec:field}). \\
+\addlinespace
+The judge may be wrong or biased. & We compared it with a second Claude judge, an OpenAI judge and human labels
+(\cref{sec:evalchain}). Harm agrees least with the human labels, so harm results are the least certain. \\
+\addlinespace
+Owners' usual way of seeking help may already find the fix. A central action of the advice that worked appears
+somewhere in Google's top five results for 80 of our 96 threads (\cref{sec:results}). & This is why the task metric
+is a difference against usual care, not a recovery rate on its own (\cref{sec:evalchain}). It is also why gains in
+the model metric may not carry over to recovered plants. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Code and documentation}
 \label{app:code}
