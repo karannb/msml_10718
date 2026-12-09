@@ -58,12 +58,23 @@
 \input{sections/evaluation}
 \input{sections/built}
 \input{sections/shift}
+% Compact paragraph gaps only from Section 6 through References.
+\begingroup
+\setlength{\parskip}{3pt}
 \input{sections/field}
 \input{sections/recommendation}
+
+\clearpage
+\twocolumn[{
+  \centering\Large\bfseries Appendices and References\par
+  \vspace{0.5em}
+}]
 
 \bibliography{refs}
 \bibliographystyle{icml2026}
 
+\par
+\endgroup
 \newpage
 \appendix
 \crefalias{section}{appendix}

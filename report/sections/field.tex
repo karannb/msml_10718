@@ -22,11 +22,11 @@ balance. The procedure would have four steps.
   the arms would stay equal within completed blocks and the next assignment would be harder to predict. A team member
   who does not recruit would generate the sequence by computer before enrolment starts. The app would reveal the arm
   only after the intake is submitted.
-  \item \textbf{Balance check, after randomization and before follow-up.} We would compare the arms on the number of
-  owners in every stratum, and on baseline covariates recorded at intake: plant type, owner experience, number of
-  plants, recruitment channel, enrolment month and photo count. The check would be a table of standardized mean
-  differences, not significance tests. It would describe baseline balance; chance imbalances can occur despite valid randomization. Any imbalance with
-  $|\mathrm{SMD}| > 0.1$ would be reported and checked in a sensitivity analysis.
+  \item \textbf{Balance check, after randomization and before follow-up.} We would tabulate arm counts by stratum
+  and standardized mean differences (SMDs) for intake covariates: plant type, owner experience, number of plants,
+  recruitment channel, enrolment month and photo count. This describes baseline balance, without significance tests;
+  chance imbalances can occur despite valid randomization. We would report imbalances with $|\mathrm{SMD}| > 0.1$ and check
+  them in a sensitivity analysis.
   \item \textbf{Analysis.} The risk difference in recovery, analysed by intention to treat. It would come from a
   regression on arm, strata and covariates fixed in the pre-registration (plant type, owner experience, recruitment
   channel), with robust standard errors.
@@ -65,13 +65,11 @@ The expected effect is built from three numbers:
   \item \textbf{Adherence (assumption):} 70\% of owners would follow the advice.
   \item \textbf{Lift (assumption):} following a working fix would raise the chance of recovery by 50 points.
 \end{itemize}
-Together these give about $0.20 \times 0.7 \times 0.5 \approx 7$ points (50\% $\to$ 57\%). This is likely
-optimistic, for three reasons. The judge is the same model as the system. Usual care includes Reddit replies and
-chatbots, not only Google. And the newer-thread estimate is uncertain, with a 95\% interval of $[+6, +37]$.
-We use the safe-working-fix gain because the trial would measure capacity directly, through adherence. On the Solve
-Rate, which also checks capacity, there is no gain over Google (1 vs.\ 2 of 35). The 70\% adherence is also
-optimistic, since about two-thirds of our plans (65 of 96) exceed four actions. \Cref{app:power} therefore gives the sample size for
-effects down to 3 points.
+Together these give $0.20 \times 0.7 \times 0.5 \approx 7$ points (50\% $\to$ 57\%). This is likely optimistic:
+judge and system share a model; usual care includes Reddit and chatbots, not just Google; and the newer-thread gain
+has a wide 95\% interval ($[+6, +37]$). We use safe-working-fix gain because the trial measures capacity through
+adherence. Capacity-constrained Solve Rate shows no gain over Google (1 vs.\ 2 of 35). Even 70\% adherence is
+optimistic: 65 of 96 plans exceed four actions. \Cref{app:power} gives sample sizes for effects down to 3 points.
 
 \textbf{To detect a 7-percentage-point effect on 28-day recovery (50\% $\to$ 57\%) at 80\% power, we would need 995
 owners per arm (796 analysable), which at our expected rate of 25 owners per week across both arms would take 80
